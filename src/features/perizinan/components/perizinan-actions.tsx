@@ -82,7 +82,7 @@ export default function PerizinanActions({ perizinanId, status }: PerizinanActio
         size="sm"
         onClick={handleApprove}
         disabled={isApproving || isRejecting}
-        className="bg-emerald-600 hover:bg-emerald-500 h-7 text-xs"
+        className="h-7 text-xs"
       >
         {isApproving ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3 mr-1" />}
         Setuju

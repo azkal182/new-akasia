@@ -1,12 +1,13 @@
 import Link from 'next/link';
-import { Plus, Shield, CheckCircle, Clock } from 'lucide-react';
+import { Plus, CheckCircle, Clock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { formatDate } from '@/lib/utils';
 import { getPerizinans, getPendingPerizinans } from '@/features/perizinan/actions';
 import TokenGenerator from '@/features/perizinan/components/token-generator';
-import PerizinanActions from '@/features/perizinan/components/perizinan-actions';
+import {
+  PerizinanTable,
+  type PerizinanRow,
+} from '@/features/perizinan/components/perizinan-table';
 
 export default async function PerizinanPage() {
   const [allPerizinans, pendingPerizinans] = await Promise.all([
@@ -17,56 +18,78 @@ export default async function PerizinanPage() {
   const approvedCount = allPerizinans.filter((p) => p.status === 'APPROVED').length;
   const rejectedCount = allPerizinans.filter((p) => p.status === 'REJECTED').length;
 
+  const rows: PerizinanRow[] = allPerizinans.map((p) => ({
+    id: p.id,
+    name: p.name,
+    destination: p.destination,
+    purpose: p.purpose,
+    numberOfPassengers: p.numberOfPassengers,
+    estimation: p.estimation,
+    date: p.date,
+    carName: p.car.name,
+    status: p.status,
+  }));
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Perizinan</h1>
-          <p className="text-muted-foreground">Kelola izin penggunaan kendaraan</p>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Perizinan
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Kelola izin penggunaan kendaraan
+          </p>
         </div>
-        <Link href="/dashboard/perizinan/new">
-          <Button className="bg-blue-600 hover:bg-blue-500">
-            <Plus className="mr-2 h-4 w-4" />
+        <Button size="sm" asChild>
+          <Link href="/dashboard/perizinan/new">
+            <Plus className="size-4" />
             Buat Perizinan
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
 
       {/* Stats */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card className="border-border bg-card/60">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Clock className="h-4 w-4 text-amber-500" />
+              <Clock className="size-4 text-amber-600 dark:text-amber-400" />
               Menunggu Persetujuan
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-amber-500">{pendingPerizinans.length}</div>
+            <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+              {pendingPerizinans.length}
+            </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <CheckCircle className="h-4 w-4 text-emerald-500" />
+              <CheckCircle className="size-4 text-emerald-600 dark:text-emerald-400" />
               Disetujui
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-emerald-500">{approvedCount}</div>
+            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+              {approvedCount}
+            </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Ditolak
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-400">{rejectedCount}</div>
+            <div className="text-2xl font-bold text-destructive">
+              {rejectedCount}
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -74,70 +97,13 @@ export default async function PerizinanPage() {
       {/* Token Generator */}
       <TokenGenerator />
 
-      {/* Perizinan List */}
-      <Card className="border-border bg-card/60">
+      {/* Perizinan Table */}
+      <Card>
         <CardHeader>
-          <CardTitle className="text-foreground">Daftar Perizinan</CardTitle>
+          <CardTitle>Daftar Perizinan</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-3">
-            {allPerizinans.length === 0 ? (
-              <p className="text-center text-muted-foreground py-8">
-                Belum ada data perizinan
-              </p>
-            ) : (
-              allPerizinans.map((p) => (
-                <div
-                  key={p.id}
-                  className="flex items-center justify-between rounded-lg bg-muted/60 p-4"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className={`flex h-10 w-10 items-center justify-center rounded-full ${
-                      p.status === 'APPROVED'
-                        ? 'bg-emerald-500/20 text-emerald-500'
-                        : p.status === 'REJECTED'
-                          ? 'bg-red-500/20 text-red-400'
-                          : 'bg-amber-500/20 text-amber-400'
-                    }`}>
-                      <Shield className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <p className="font-medium text-foreground">{p.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {p.destination} • {p.car.name}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {p.purpose} • {p.numberOfPassengers} penumpang
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm text-muted-foreground">
-                      {formatDate(p.date)}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      Est: {p.estimation} hari
-                    </p>
-                    <Badge
-                      variant="outline"
-                      className={
-                        p.status === 'APPROVED'
-                          ? 'border-emerald-500/50 text-emerald-400'
-                          : p.status === 'REJECTED'
-                            ? 'border-red-500/50 text-red-400'
-                            : 'border-amber-500/50 text-amber-400'
-                      }
-                    >
-                      {p.status === 'APPROVED' ? 'Disetujui' : p.status === 'REJECTED' ? 'Ditolak' : 'Pending'}
-                    </Badge>
-                    {p.status === 'PENDING' && (
-                      <PerizinanActions perizinanId={p.id} status={p.status} />
-                    )}
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+          <PerizinanTable data={rows} />
         </CardContent>
       </Card>
     </div>

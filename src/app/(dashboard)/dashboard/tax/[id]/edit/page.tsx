@@ -132,7 +132,7 @@ export default function EditTaxPage({ params }: EditTaxPageProps) {
       </div>
 
       {/* Form */}
-      <Card className="border-border bg-card/60 max-w-xl">
+      <Card className="max-w-xl">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
             <FileText className="h-5 w-5" />
@@ -147,10 +147,10 @@ export default function EditTaxPage({ params }: EditTaxPageProps) {
                 value={form.watch('type')}
                 onValueChange={(v) => form.setValue('type', v as 'ANNUAL' | 'FIVE_YEAR')}
               >
-                <SelectTrigger className="border-border bg-muted/60 text-foreground">
+                <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="border-border bg-card">
+                <SelectContent>
                   <SelectItem value="ANNUAL">Pajak Tahunan</SelectItem>
                   <SelectItem value="FIVE_YEAR">STNK 5 Tahunan</SelectItem>
                 </SelectContent>
@@ -165,10 +165,9 @@ export default function EditTaxPage({ params }: EditTaxPageProps) {
                 id="dueDate"
                 type="date"
                 {...form.register('dueDate')}
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.dueDate && (
-                <p className="text-sm text-red-400">{form.formState.errors.dueDate.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.dueDate.message}</p>
               )}
             </div>
 
@@ -180,7 +179,6 @@ export default function EditTaxPage({ params }: EditTaxPageProps) {
                 id="notes"
                 {...form.register('notes')}
                 placeholder="Tambahkan catatan..."
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
 
@@ -189,7 +187,6 @@ export default function EditTaxPage({ params }: EditTaxPageProps) {
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="bg-blue-600 hover:bg-blue-500"
                 >
                   {isSubmitting ? 'Menyimpan...' : 'Simpan'}
                 </Button>

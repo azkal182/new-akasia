@@ -89,7 +89,7 @@ export default function NewTaxPage() {
       </div>
 
       {/* Form */}
-      <Card className="border-border bg-card/60 max-w-xl">
+      <Card className="max-w-xl">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
             <FileText className="h-5 w-5" />
@@ -98,10 +98,10 @@ export default function NewTaxPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <Alert className="bg-blue-50/50 border-blue-200 text-blue-800">
+            <Alert className="border-primary/30 bg-primary/5 text-foreground">
               <FileText className="h-4 w-4 stroke-blue-600" />
               <AlertTitle>Informasi Pendataan Pajak</AlertTitle>
-              <AlertDescription className="text-blue-700/90 text-sm">
+              <AlertDescription className="text-muted-foreground text-sm">
                 Formulir ini khusus untuk mendata tanggal acuan <strong>Pajak 5 Tahunan (STNK / Ganti Plat)</strong>. Pajak tahunan di antaranya akan dibuatkan atau otomatis ter-<em>generate</em> ketika Anda melakukan pembayaran.
               </AlertDescription>
             </Alert>
@@ -109,10 +109,10 @@ export default function NewTaxPage() {
             <div className="space-y-2">
               <Label className="text-foreground">Kendaraan</Label>
               <Select onValueChange={(v) => form.setValue('carId', v)}>
-                <SelectTrigger className="border-border bg-muted/60 text-foreground">
+                <SelectTrigger>
                   <SelectValue placeholder="Pilih kendaraan" />
                 </SelectTrigger>
-                <SelectContent className="border-border bg-card">
+                <SelectContent>
                   {cars.map((car) => (
                     <SelectItem key={car.id} value={car.id}>
                       {car.name} - {car.licensePlate}
@@ -121,7 +121,7 @@ export default function NewTaxPage() {
                 </SelectContent>
               </Select>
               {form.formState.errors.carId && (
-                <p className="text-sm text-red-400">{form.formState.errors.carId.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.carId.message}</p>
               )}
             </div>
 
@@ -133,10 +133,9 @@ export default function NewTaxPage() {
                 id="dueDate"
                 type="date"
                 {...form.register('dueDate')}
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.dueDate && (
-                <p className="text-sm text-red-400">{form.formState.errors.dueDate.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.dueDate.message}</p>
               )}
             </div>
 
@@ -145,7 +144,7 @@ export default function NewTaxPage() {
                 type="checkbox"
                 id="generateCycle"
                 {...form.register('generateCycle')}
-                className="rounded border-border text-blue-600 focus:ring-blue-500"
+                className="rounded border-border text-primary "
               />
               <div className="space-y-1 leading-none">
                 <Label htmlFor="generateCycle" className="text-foreground font-medium">
@@ -165,7 +164,6 @@ export default function NewTaxPage() {
                 id="notes"
                 {...form.register('notes')}
                 placeholder="Tambahkan catatan..."
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
 
@@ -173,7 +171,6 @@ export default function NewTaxPage() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-blue-600 hover:bg-blue-500"
               >
                 {isSubmitting ? 'Menyimpan...' : 'Simpan'}
               </Button>

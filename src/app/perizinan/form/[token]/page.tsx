@@ -16,9 +16,9 @@ export default async function PublicFormPage({ params }: PublicFormPageProps) {
   if (!validation.valid) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
-        <Card className="border-red-500/30 bg-red-500/10 max-w-md w-full">
+        <Card className="border-destructive/40 bg-destructive/10 max-w-md w-full">
           <CardHeader>
-            <CardTitle className="text-red-400 text-center">Link Tidak Valid</CardTitle>
+            <CardTitle className="text-destructive text-center">Link Tidak Valid</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-center text-foreground">{validation.error}</p>

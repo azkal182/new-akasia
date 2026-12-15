@@ -30,14 +30,14 @@ export default async function WalletPage() {
         </div>
       </div>
 
-      <Card className="border-border bg-card/60">
+      <Card>
         <CardHeader>
           <CardTitle className="text-foreground">Saldo Saat Ini</CardTitle>
         </CardHeader>
         <CardContent>
           <div
             className={`text-3xl font-bold ${
-              balance >= 0 ? "text-emerald-500" : "text-red-400"
+              balance >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"
             }`}
           >
             {formatRupiah(balance)}
@@ -45,7 +45,7 @@ export default async function WalletPage() {
         </CardContent>
       </Card>
 
-      <Card className="border-border bg-card/60">
+      <Card>
         <CardHeader>
           <CardTitle className="text-foreground">Tambah Catatan</CardTitle>
         </CardHeader>
@@ -54,7 +54,7 @@ export default async function WalletPage() {
         </CardContent>
       </Card>
 
-      <Card className="border-border bg-card/60">
+      <Card>
         <CardHeader>
           <CardTitle className="text-foreground">Riwayat Catatan</CardTitle>
         </CardHeader>
@@ -84,8 +84,8 @@ export default async function WalletPage() {
                     <p
                       className={`font-semibold ${
                         entry.type === "CREDIT"
-                          ? "text-emerald-500"
-                          : "text-red-400"
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : "text-destructive"
                       }`}
                     >
                       {entry.type === "CREDIT" ? "+" : "-"}

@@ -234,7 +234,7 @@ export function FuelTransactionActions({
         type="button"
         variant="ghost"
         size="icon"
-        className="text-red-400 hover:bg-red-500/10 hover:text-red-300"
+        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
         onClick={() => setDeleteOpen(true)}
         aria-label="Hapus transaksi BBM"
       >
@@ -263,7 +263,7 @@ export function FuelTransactionActions({
                   href={receiptUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-sm text-blue-400 hover:text-blue-300"
+                  className="text-sm text-primary hover:text-primary/80"
                 >
                   Buka di tab baru
                 </a>
@@ -298,7 +298,6 @@ export function FuelTransactionActions({
                     onChange={(event) =>
                       incomeForm.setValue("date", new Date(event.target.value))
                     }
-                    className="border-border bg-muted/60 text-foreground"
                     disabled={isSaving}
                   />
                 </div>
@@ -306,7 +305,6 @@ export function FuelTransactionActions({
                   <Label className="text-foreground">Sumber Dana</Label>
                   <Input
                     {...incomeForm.register("source")}
-                    className="border-border bg-muted/60 text-foreground"
                     disabled={isSaving}
                   />
                 </div>
@@ -326,7 +324,6 @@ export function FuelTransactionActions({
                         }
                         name={field.name}
                         onBlur={field.onBlur}
-                        className="border-border bg-muted/60 text-foreground"
                         disabled={isSaving}
                       />
                     )}
@@ -336,7 +333,6 @@ export function FuelTransactionActions({
                   <Label className="text-foreground">Catatan</Label>
                   <Textarea
                     {...incomeForm.register("notes")}
-                    className="border-border bg-muted/60 text-foreground"
                     disabled={isSaving}
                   />
                 </div>
@@ -353,7 +349,6 @@ export function FuelTransactionActions({
                 </Button>
                 <Button
                   type="submit"
-                  className="bg-emerald-600 hover:bg-emerald-500"
                   disabled={isSaving}
                 >
                   {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
@@ -374,7 +369,6 @@ export function FuelTransactionActions({
                     onChange={(event) =>
                       purchaseForm.setValue("date", new Date(event.target.value))
                     }
-                    className="border-border bg-muted/60 text-foreground"
                     disabled={isSaving}
                   />
                 </div>
@@ -389,10 +383,10 @@ export function FuelTransactionActions({
                         onValueChange={field.onChange}
                         disabled={isSaving}
                       >
-                        <SelectTrigger className="border-border bg-muted/60 text-foreground">
+                        <SelectTrigger>
                           <SelectValue placeholder="Pilih kendaraan" />
                         </SelectTrigger>
-                        <SelectContent className="border-border bg-card">
+                        <SelectContent>
                           {cars.length === 0 && (
                             <SelectItem value="no-car" disabled>
                               Belum ada kendaraan
@@ -424,7 +418,6 @@ export function FuelTransactionActions({
                       }
                       name={field.name}
                       onBlur={field.onBlur}
-                      className="border-border bg-muted/60 text-foreground"
                       disabled={isSaving}
                     />
                   )}
@@ -438,7 +431,7 @@ export function FuelTransactionActions({
                     href={receiptUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="block text-sm text-blue-400 hover:text-blue-300"
+                    className="block text-sm text-primary hover:text-primary/80"
                   >
                     Lihat nota saat ini
                   </a>
@@ -468,7 +461,6 @@ export function FuelTransactionActions({
                 <Label className="text-foreground">Catatan</Label>
                 <Textarea
                   {...purchaseForm.register("notes")}
-                  className="border-border bg-muted/60 text-foreground"
                   disabled={isSaving}
                 />
               </div>
@@ -484,7 +476,6 @@ export function FuelTransactionActions({
                 </Button>
                 <Button
                   type="submit"
-                  className="bg-amber-600 hover:bg-amber-500"
                   disabled={isSaving}
                 >
                   {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
@@ -496,7 +487,7 @@ export function FuelTransactionActions({
       </Dialog>
 
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <DialogContent className="border-border bg-card">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>Hapus Transaksi BBM</DialogTitle>
             <DialogDescription>
@@ -516,7 +507,7 @@ export function FuelTransactionActions({
             </Button>
             <Button
               type="button"
-              className="bg-red-600 hover:bg-red-500"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={handleDelete}
               disabled={isDeleting}
             >

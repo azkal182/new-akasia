@@ -29,7 +29,7 @@ export function ThemeToggle() {
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="border-border bg-popover">
+      <DropdownMenuContent align="end">
         <DropdownMenuItem
           className="cursor-pointer text-foreground focus:bg-accent focus:text-accent-foreground"
           onClick={() => setTheme('light')}

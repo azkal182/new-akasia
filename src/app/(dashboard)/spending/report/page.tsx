@@ -114,7 +114,7 @@ export default async function SpendingReportPage({
         </div>
       </div>
 
-      <Card className="border-border bg-card/60">
+      <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-sm text-muted-foreground">
             <FileText className="h-4 w-4" />
@@ -166,7 +166,7 @@ export default async function SpendingReportPage({
       </Card>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               Total Pendanaan
@@ -181,7 +181,7 @@ export default async function SpendingReportPage({
             </p>
           </CardContent>
         </Card>
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               Total Nota
@@ -196,26 +196,26 @@ export default async function SpendingReportPage({
             </p>
           </CardContent>
         </Card>
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               Pengembalian
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-xl font-bold text-emerald-500">
+            <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
               {formatRupiah(report.totals.totalRefundDue)}
             </div>
           </CardContent>
         </Card>
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs font-medium text-muted-foreground">
               Penggantian
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-xl font-bold text-red-400">
+            <div className="text-xl font-bold text-destructive">
               {formatRupiah(report.totals.totalReimburseDue)}
             </div>
           </CardContent>
@@ -223,9 +223,9 @@ export default async function SpendingReportPage({
       </div>
 
       {report.unfundedTasks.length > 0 && (
-        <Card className="border-amber-500/30 bg-amber-500/5">
+        <Card className="border-amber-500/40 bg-amber-500/10">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-amber-400">
+            <CardTitle className="text-sm text-amber-600 dark:text-amber-400">
               Anggaran tanpa pendanaan di periode ini (
               {report.totals.unfundedCount})
             </CardTitle>
@@ -245,7 +245,7 @@ export default async function SpendingReportPage({
                 </div>
                 <Badge
                   variant="outline"
-                  className="border-amber-500/50 text-amber-400"
+                  className="border-amber-500/40 text-amber-600 dark:text-amber-400"
                 >
                   Belum didanai
                 </Badge>
@@ -255,7 +255,7 @@ export default async function SpendingReportPage({
         </Card>
       )}
 
-      <Card className="border-border bg-card/60">
+      <Card>
         <CardHeader>
           <CardTitle className="text-foreground">Rincian Anggaran</CardTitle>
         </CardHeader>
@@ -310,7 +310,7 @@ export default async function SpendingReportPage({
                         <TableCell>
                           <Link
                             href={`/spending/${task.id}`}
-                            className="font-medium text-foreground hover:text-blue-400"
+                            className="font-medium text-foreground hover:text-primary/80"
                           >
                             {task.title}
                           </Link>
@@ -337,7 +337,7 @@ export default async function SpendingReportPage({
                         </TableCell>
                         <TableCell
                           className={`text-right font-medium ${
-                            task.diff >= 0 ? "text-emerald-500" : "text-red-400"
+                            task.diff >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"
                           }`}
                         >
                           {formatRupiah(task.diff)}
@@ -357,7 +357,7 @@ export default async function SpendingReportPage({
                         <TableCell>
                           <Badge
                             variant="outline"
-                            className="border-blue-500/50 text-blue-400"
+                            className="border-primary/40 text-primary"
                           >
                             {getStatusLabel(task.status)}
                           </Badge>

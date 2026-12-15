@@ -80,10 +80,10 @@ export default function FuelIncomePage() {
       </div>
 
       {/* Form */}
-      <Card className="border-border bg-card/60 max-w-xl">
+      <Card className="max-w-xl">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
-            <ArrowUpRight className="h-5 w-5 text-emerald-500" />
+            <ArrowUpRight className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
             Data Pemasukan
           </CardTitle>
         </CardHeader>
@@ -103,15 +103,14 @@ export default function FuelIncomePage() {
                     name={field.name}
                     onBlur={field.onBlur}
                     placeholder="0"
-                    className="border-border bg-muted/60 text-foreground"
                   />
                 )}
               />
               {form.formState.errors.amount && (
-                <p className="text-sm text-red-400">{form.formState.errors.amount.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.amount.message}</p>
               )}
               {watchAmount > 0 && (
-                <p className="text-sm text-emerald-400">{formatRupiah(watchAmount)}</p>
+                <p className="text-sm text-emerald-600 dark:text-emerald-400">{formatRupiah(watchAmount)}</p>
               )}
             </div>
 
@@ -123,10 +122,9 @@ export default function FuelIncomePage() {
                 id="source"
                 {...form.register('source')}
                 placeholder="Yayasan, Operasional, dll"
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.source && (
-                <p className="text-sm text-red-400">{form.formState.errors.source.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.source.message}</p>
               )}
             </div>
 
@@ -138,10 +136,9 @@ export default function FuelIncomePage() {
                 id="date"
                 type="date"
                 {...form.register('date')}
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.date && (
-                <p className="text-sm text-red-400">{form.formState.errors.date.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.date.message}</p>
               )}
             </div>
 
@@ -153,7 +150,6 @@ export default function FuelIncomePage() {
                 id="notes"
                 {...form.register('notes')}
                 placeholder="Tambahkan catatan..."
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
 
@@ -161,7 +157,6 @@ export default function FuelIncomePage() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-emerald-600 hover:bg-emerald-500"
               >
                 {isSubmitting ? 'Menyimpan...' : 'Simpan'}
               </Button>

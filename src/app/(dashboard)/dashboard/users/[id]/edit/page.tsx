@@ -95,7 +95,7 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-blue-500" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-primary" />
       </div>
     );
   }
@@ -124,7 +124,7 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
       </div>
 
       {/* Form */}
-      <Card className="border-border bg-card/60 max-w-xl">
+      <Card className="max-w-xl">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
             <User className="h-5 w-5" />
@@ -140,10 +140,9 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
               <Input
                 id="name"
                 {...form.register('name')}
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.name && (
-                <p className="text-sm text-red-400">{form.formState.errors.name.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.name.message}</p>
               )}
             </div>
 
@@ -154,10 +153,9 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
               <Input
                 id="username"
                 {...form.register('username')}
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.username && (
-                <p className="text-sm text-red-400">{form.formState.errors.username.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.username.message}</p>
               )}
             </div>
 
@@ -169,10 +167,9 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
                 id="email"
                 type="email"
                 {...form.register('email')}
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.email && (
-                <p className="text-sm text-red-400">{form.formState.errors.email.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.email.message}</p>
               )}
             </div>
 
@@ -182,10 +179,10 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
                 value={form.watch('role')}
                 onValueChange={(v) => form.setValue('role', v as 'USER' | 'ADMIN' | 'DRIVER')}
               >
-                <SelectTrigger className="border-border bg-muted/60 text-foreground">
+                <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="border-border bg-card">
+                <SelectContent>
                   <SelectItem value="USER">User</SelectItem>
                   <SelectItem value="DRIVER">Driver</SelectItem>
                   <SelectItem value="ADMIN">Admin</SelectItem>
@@ -213,7 +210,6 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-blue-600 hover:bg-blue-500"
               >
                 {isSubmitting ? 'Menyimpan...' : 'Simpan'}
               </Button>

@@ -93,7 +93,7 @@ export default function ProgramKerjaTodayPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-muted-foreground">Sumber Data</CardTitle>
           </CardHeader>
@@ -101,7 +101,7 @@ export default function ProgramKerjaTodayPage() {
             <p className="text-lg font-semibold text-foreground">{integrationClientLabel}</p>
           </CardContent>
         </Card>
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-muted-foreground">Belum Dilaporkan</CardTitle>
           </CardHeader>
@@ -109,7 +109,7 @@ export default function ProgramKerjaTodayPage() {
             <p className="text-lg font-semibold text-foreground">{pendingCount}</p>
           </CardContent>
         </Card>
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-muted-foreground">Total Kegiatan</CardTitle>
           </CardHeader>
@@ -120,13 +120,13 @@ export default function ProgramKerjaTodayPage() {
       </div>
 
       {error ? (
-        <Card className="border-red-500/40 bg-red-500/10">
-          <CardContent className="pt-6 text-sm text-red-300">{error}</CardContent>
+        <Card className="border-destructive/40 bg-destructive/10">
+          <CardContent className="pt-6 text-sm text-destructive">{error}</CardContent>
         </Card>
       ) : null}
 
       {!error && !loading && schedules.length === 0 ? (
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardContent className="flex min-h-40 flex-col items-center justify-center gap-2 pt-6 text-center">
             <CalendarCheck2 className="h-6 w-6 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">Tidak ada kegiatan lapangan untuk hari ini.</p>
@@ -136,7 +136,7 @@ export default function ProgramKerjaTodayPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {schedules.map((schedule) => (
-          <Card key={schedule.scheduleId} className="border-border bg-card/60">
+          <Card key={schedule.scheduleId}>
             <CardHeader className="space-y-2">
               <div className="flex items-start justify-between gap-3">
                 <CardTitle className="line-clamp-2 text-base text-foreground">{schedule.programName}</CardTitle>
@@ -171,10 +171,10 @@ export default function ProgramKerjaTodayPage() {
                 <Button
                   className={`w-full ${
                     schedule.sessionStatus === 'COMPLETED'
-                      ? 'bg-emerald-600 hover:bg-emerald-500'
+                      ? ''
                       : schedule.sessionStatus === 'COMPLETED_WITH_ISSUE'
-                        ? 'bg-amber-600 hover:bg-amber-500'
-                        : 'bg-blue-600 hover:bg-blue-500'
+                        ? ''
+                        : ''
                   }`}
                 >
                   <Send className="mr-2 h-4 w-4" />

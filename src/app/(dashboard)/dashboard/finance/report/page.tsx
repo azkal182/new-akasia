@@ -123,7 +123,7 @@ export default function FinanceReportPage() {
   if (status === 'loading' || (status === 'authenticated' && session?.user?.role !== 'ADMIN')) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-blue-500" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-primary" />
       </div>
     );
   }
@@ -148,7 +148,7 @@ export default function FinanceReportPage() {
         <Button
           onClick={handleDownloadPDF}
           disabled={generating}
-          className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50"
+          className="disabled:opacity-50"
         >
           {generating ? (
             <>
@@ -165,7 +165,7 @@ export default function FinanceReportPage() {
       </div>
 
       {/* Filter */}
-      <Card className="border-border bg-card/60">
+      <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-sm text-muted-foreground">
             <Filter className="h-4 w-4" />
@@ -180,7 +180,7 @@ export default function FinanceReportPage() {
                 <SelectTrigger className="w-24 border-border bg-muted/60 text-foreground">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="border-border bg-card">
+                <SelectContent>
                   {years.map((y) => (
                     <SelectItem key={y} value={y.toString()}>
                       {y}
@@ -195,7 +195,7 @@ export default function FinanceReportPage() {
                 <SelectTrigger className="w-40 border-border bg-muted/60 text-foreground">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="border-border bg-card">
+                <SelectContent>
                   {hijriMonths.map((m) => (
                     <SelectItem key={m.value} value={m.value.toString()}>
                       {m.label}
@@ -210,7 +210,7 @@ export default function FinanceReportPage() {
                 <SelectTrigger className="w-48 border-border bg-muted/60 text-foreground">
                   <SelectValue placeholder="Semua kendaraan" />
                 </SelectTrigger>
-                <SelectContent className="border-border bg-card">
+                <SelectContent>
                   <SelectItem value="all">Semua kendaraan</SelectItem>
                   {cars.map((car) => (
                     <SelectItem key={car.id} value={car.id}>
@@ -226,15 +226,15 @@ export default function FinanceReportPage() {
 
       {/* Stats Summary */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5">
-        <Card className="border-amber-500/30 bg-amber-500/5">
+        <Card className="border-amber-500/40 bg-amber-500/10">
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs sm:text-sm font-medium text-amber-400">Saldo Bulan Lalu</CardTitle>
+            <CardTitle className="text-xs sm:text-sm font-medium text-amber-600 dark:text-amber-400">Saldo Bulan Lalu</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-lg sm:text-xl font-bold text-amber-300">{formatRupiah(stats.previousMonthBalance)}</div>
+            <div className="text-lg sm:text-xl font-bold text-amber-600 dark:text-amber-400">{formatRupiah(stats.previousMonthBalance)}</div>
           </CardContent>
         </Card>
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">Saldo Awal</CardTitle>
           </CardHeader>
@@ -242,34 +242,34 @@ export default function FinanceReportPage() {
             <div className="text-lg sm:text-xl font-bold text-foreground">{formatRupiah(stats.openingBalance)}</div>
           </CardContent>
         </Card>
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">Total Pemasukan</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-lg sm:text-xl font-bold text-emerald-500">{formatRupiah(stats.totalIncome)}</div>
+            <div className="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">{formatRupiah(stats.totalIncome)}</div>
           </CardContent>
         </Card>
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">Total Pengeluaran</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-lg sm:text-xl font-bold text-red-400">{formatRupiah(stats.totalExpense)}</div>
+            <div className="text-lg sm:text-xl font-bold text-destructive">{formatRupiah(stats.totalExpense)}</div>
           </CardContent>
         </Card>
-        <Card className="border-blue-500/30 bg-blue-500/5">
+        <Card className="border-primary/40 bg-primary/5">
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs sm:text-sm font-medium text-blue-400">Saldo Akhir</CardTitle>
+            <CardTitle className="text-xs sm:text-sm font-medium text-primary">Saldo Akhir</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-lg sm:text-xl font-bold text-blue-300">{formatRupiah(stats.closingBalance)}</div>
+            <div className="text-lg sm:text-xl font-bold text-primary">{formatRupiah(stats.closingBalance)}</div>
           </CardContent>
         </Card>
       </div>
 
       {/* Transactions Table */}
-      <Card className="border-border bg-card/60">
+      <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
             <FileText className="h-5 w-5" />
@@ -279,7 +279,7 @@ export default function FinanceReportPage() {
         <CardContent>
           {loading ? (
             <div className="flex h-32 items-center justify-center">
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-blue-500" />
+              <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-primary" />
             </div>
           ) : transactions.length === 0 ? (
             <p className="text-center text-muted-foreground py-8">
@@ -317,8 +317,8 @@ export default function FinanceReportPage() {
                           <TableCell>
                             <div className="flex items-center gap-2">
                               <div className={`flex h-6 w-6 items-center justify-center rounded-full ${trx.type === 'INCOME'
-                                ? 'bg-emerald-500/20 text-emerald-500'
-                                : 'bg-red-500/20 text-red-400'
+                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                : 'bg-destructive/10 text-destructive'
                                 }`}>
                                 {trx.type === 'INCOME' ? (
                                   <ArrowUpRight className="h-3 w-3" />
@@ -369,19 +369,19 @@ export default function FinanceReportPage() {
                           </TableCell>
                           <TableCell className="text-right">
                             {trx.type === 'INCOME' ? (
-                              <span className="text-emerald-500">{formatRupiah(trx.amount)}</span>
+                              <span className="text-emerald-600 dark:text-emerald-400">{formatRupiah(trx.amount)}</span>
                             ) : (
                               <span className="text-muted-foreground">-</span>
                             )}
                           </TableCell>
                           <TableCell className="text-right">
                             {trx.type !== 'INCOME' ? (
-                              <span className="text-red-400">{formatRupiah(trx.amount)}</span>
+                              <span className="text-destructive">{formatRupiah(trx.amount)}</span>
                             ) : (
                               <span className="text-muted-foreground">-</span>
                             )}
                           </TableCell>
-                          <TableCell className="text-right font-medium text-blue-400">
+                          <TableCell className="text-right font-medium text-primary">
                             {formatRupiah(runningBalance)}
                           </TableCell>
                         </TableRow>
@@ -418,7 +418,7 @@ export default function FinanceReportPage() {
                   href={receiptPreview.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-sm text-blue-400 hover:text-blue-300"
+                  className="text-sm text-primary hover:text-primary/80"
                 >
                   Buka di tab baru
                 </a>

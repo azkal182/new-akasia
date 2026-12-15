@@ -90,10 +90,10 @@ export default function ProgramKerjaSchedulesPage() {
         </div>
       </div>
 
-      <Card className="border-border bg-card/60">
+      <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
-            <CalendarDays className="h-5 w-5 text-blue-400" />
+            <CalendarDays className="h-5 w-5 text-primary" />
             Pilih Tanggal
           </CardTitle>
         </CardHeader>
@@ -110,7 +110,7 @@ export default function ProgramKerjaSchedulesPage() {
             </div>
 
             <div className="flex gap-2">
-              <Button type="submit" disabled={loading} className="bg-blue-600 hover:bg-blue-500">
+              <Button type="submit" disabled={loading}>
                 {loading ? 'Memuat...' : 'Tampilkan Jadwal'}
               </Button>
               <Button
@@ -128,7 +128,7 @@ export default function ProgramKerjaSchedulesPage() {
       </Card>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-muted-foreground">Tanggal Dipilih</CardTitle>
           </CardHeader>
@@ -138,7 +138,7 @@ export default function ProgramKerjaSchedulesPage() {
             </p>
           </CardContent>
         </Card>
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-muted-foreground">Sudah Dilaporkan</CardTitle>
           </CardHeader>
@@ -152,7 +152,7 @@ export default function ProgramKerjaSchedulesPage() {
             </p>
           </CardContent>
         </Card>
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-muted-foreground">Total Kegiatan</CardTitle>
           </CardHeader>
@@ -163,13 +163,13 @@ export default function ProgramKerjaSchedulesPage() {
       </div>
 
       {error ? (
-        <Card className="border-red-500/40 bg-red-500/10">
-          <CardContent className="pt-6 text-sm text-red-300">{error}</CardContent>
+        <Card className="border-destructive/40 bg-destructive/10">
+          <CardContent className="pt-6 text-sm text-destructive">{error}</CardContent>
         </Card>
       ) : null}
 
       {!error && !loading && schedules.length === 0 ? (
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardContent className="py-12 text-center text-sm text-muted-foreground">
             Tidak ada kegiatan pada tanggal ini.
           </CardContent>
@@ -178,7 +178,7 @@ export default function ProgramKerjaSchedulesPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {schedules.map((schedule) => (
-          <Card key={schedule.scheduleId} className="border-border bg-card/60">
+          <Card key={schedule.scheduleId}>
             <CardHeader className="space-y-2">
               <div className="flex items-start justify-between gap-3">
                 <CardTitle className="line-clamp-2 text-base text-foreground">{schedule.programName}</CardTitle>

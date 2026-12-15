@@ -141,7 +141,7 @@ export default function CarsReportPage() {
                 <Button
                     onClick={handleDownloadPDF}
                     disabled={generating}
-                    className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50"
+                    className="disabled:opacity-50"
                 >
                     {generating ? (
                         <>
@@ -158,7 +158,7 @@ export default function CarsReportPage() {
             </div>
 
             {/* Filter */}
-            <Card className="border-border bg-card/60">
+            <Card>
                 <CardHeader className="pb-3">
                     <CardTitle className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Filter className="h-4 w-4" />
@@ -173,7 +173,7 @@ export default function CarsReportPage() {
                                 <SelectTrigger className="w-24 border-border bg-muted/60 text-foreground">
                                     <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent className="border-border bg-card">
+                                <SelectContent>
                                     {years.map((y) => (
                                         <SelectItem key={y} value={y.toString()}>
                                             {y}
@@ -188,7 +188,7 @@ export default function CarsReportPage() {
                                 <SelectTrigger className="w-40 border-border bg-muted/60 text-foreground">
                                     <SelectValue />
                                 </SelectTrigger>
-                                <SelectContent className="border-border bg-card">
+                                <SelectContent>
                                     {hijriMonths.map((m) => (
                                         <SelectItem key={m.value} value={m.value.toString()}>
                                             {m.label}
@@ -203,7 +203,7 @@ export default function CarsReportPage() {
                                 <SelectTrigger className="w-48 border-border bg-muted/60 text-foreground">
                                     <SelectValue placeholder="Semua kendaraan" />
                                 </SelectTrigger>
-                                <SelectContent className="border-border bg-card">
+                                <SelectContent>
                                     <SelectItem value="all">Semua kendaraan</SelectItem>
                                     {cars.map((car) => (
                                         <SelectItem key={car.id} value={car.id}>
@@ -219,31 +219,31 @@ export default function CarsReportPage() {
 
             {/* Stats Summary */}
             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-6">
-                <Card className="border-blue-500/30 bg-blue-500/5">
+                <Card className="border-primary/40 bg-primary/5">
                     <CardHeader className="pb-2">
-                        <CardTitle className="text-xs sm:text-sm font-medium text-blue-400">Total Perjalanan</CardTitle>
+                        <CardTitle className="text-xs sm:text-sm font-medium text-primary">Total Perjalanan</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-lg sm:text-xl font-bold text-blue-300">{stats.totalTrips}</div>
+                        <div className="text-lg sm:text-xl font-bold text-primary">{stats.totalTrips}</div>
                     </CardContent>
                 </Card>
-                <Card className="border-emerald-500/30 bg-emerald-500/5">
+                <Card className="border-emerald-500/40 bg-emerald-500/10">
                     <CardHeader className="pb-2">
-                        <CardTitle className="text-xs sm:text-sm font-medium text-emerald-400">Selesai</CardTitle>
+                        <CardTitle className="text-xs sm:text-sm font-medium text-emerald-600 dark:text-emerald-400">Selesai</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-lg sm:text-xl font-bold text-emerald-300">{stats.completedTrips}</div>
+                        <div className="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">{stats.completedTrips}</div>
                     </CardContent>
                 </Card>
-                <Card className="border-amber-500/30 bg-amber-500/5">
+                <Card className="border-amber-500/40 bg-amber-500/10">
                     <CardHeader className="pb-2">
-                        <CardTitle className="text-xs sm:text-sm font-medium text-amber-400">Berlangsung</CardTitle>
+                        <CardTitle className="text-xs sm:text-sm font-medium text-amber-600 dark:text-amber-400">Berlangsung</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div className="text-lg sm:text-xl font-bold text-amber-300">{stats.ongoingTrips}</div>
+                        <div className="text-lg sm:text-xl font-bold text-amber-600 dark:text-amber-400">{stats.ongoingTrips}</div>
                     </CardContent>
                 </Card>
-                <Card className="border-border bg-card/60">
+                <Card>
                     <CardHeader className="pb-2">
                         <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">Total Durasi</CardTitle>
                     </CardHeader>
@@ -251,7 +251,7 @@ export default function CarsReportPage() {
                         <div className="text-lg sm:text-xl font-bold text-foreground">{stats.totalDurationHours} jam</div>
                     </CardContent>
                 </Card>
-                <Card className="border-border bg-card/60">
+                <Card>
                     <CardHeader className="pb-2">
                         <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">Kendaraan</CardTitle>
                     </CardHeader>
@@ -259,7 +259,7 @@ export default function CarsReportPage() {
                         <div className="text-lg sm:text-xl font-bold text-foreground">{stats.uniqueCars}</div>
                     </CardContent>
                 </Card>
-                <Card className="border-border bg-card/60">
+                <Card>
                     <CardHeader className="pb-2">
                         <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">Driver</CardTitle>
                     </CardHeader>
@@ -270,7 +270,7 @@ export default function CarsReportPage() {
             </div>
 
             {/* Records Table */}
-            <Card className="border-border bg-card/60">
+            <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2 text-foreground">
                         <FileText className="h-5 w-5" />
@@ -280,7 +280,7 @@ export default function CarsReportPage() {
                 <CardContent>
                     {loading ? (
                         <div className="flex h-32 items-center justify-center">
-                            <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-blue-500" />
+                            <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-primary" />
                         </div>
                     ) : records.length === 0 ? (
                         <p className="text-center text-muted-foreground py-8">
@@ -308,7 +308,7 @@ export default function CarsReportPage() {
                                             <TableCell className="text-foreground">{formatDate(record.startTime)}</TableCell>
                                             <TableCell>
                                                 <div className="flex items-center gap-2">
-                                                    <Car className="h-4 w-4 text-blue-400" />
+                                                    <Car className="h-4 w-4 text-primary" />
                                                     <div>
                                                         <p className="text-foreground">{record.car.name}</p>
                                                         <p className="text-xs text-muted-foreground">{record.car.licensePlate}</p>
@@ -339,8 +339,8 @@ export default function CarsReportPage() {
                                                     variant="outline"
                                                     className={
                                                         record.endTime
-                                                            ? 'border-emerald-500/50 text-emerald-400'
-                                                            : 'border-amber-500/50 text-amber-400'
+                                                            ? 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+                                                            : 'border-amber-500/40 text-amber-600 dark:text-amber-400'
                                                     }
                                                 >
                                                     {record.endTime ? 'Selesai' : 'Berlangsung'}

@@ -2,10 +2,11 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { Car, Clock3, Fuel, Play, StopCircle, Navigation, MapPin } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
@@ -16,6 +17,24 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 import { toast } from 'sonner';
 import { formatDate, formatRupiah } from '@/lib/utils';
 import {
@@ -26,7 +45,7 @@ import {
   endCarUsage,
 } from '@/features/cars/actions';
 import { purchaseFuel } from '@/features/fuel/actions';
-import { QRCodeDisplay } from '@/components/ui/qrcode-display';
+import { QRCodeDisplay } from '@/components/qrcode-display';
 import { formatUsageEstimate } from '@/features/cars/utils';
 import { NominalInput } from '@/components/inputs/nominal-input';
 
@@ -66,9 +85,10 @@ function formatRemainingTime(
     .join(':');
 
   return {
-    label: remainingSeconds > 0
-      ? `Sisa waktu: ${days > 0 ? `${days} hari ` : ''}${clock}`
-      : 'Waktu estimasi telah habis',
+    label:
+      remainingSeconds > 0
+        ? `Sisa waktu: ${days > 0 ? `${days} hari ` : ''}${clock}`
+        : 'Waktu estimasi telah habis',
     expired: remainingSeconds === 0,
   };
 }
@@ -90,10 +110,9 @@ function CarAutocomplete({
   const [query, setQuery] = useState('');
   const selectedCar = cars.find((car) => car.id === value);
   const normalizedQuery = query.trim().toLowerCase();
-  const filteredCars = cars
-    .filter((car) =>
-      `${car.name} ${car.licensePlate ?? ''}`.toLowerCase().includes(normalizedQuery),
-    );
+  const filteredCars = cars.filter((car) =>
+    `${car.name} ${car.licensePlate ?? ''}`.toLowerCase().includes(normalizedQuery),
+  );
 
   return (
     <Popover
@@ -111,9 +130,11 @@ function CarAutocomplete({
           role="combobox"
           aria-expanded={open}
           aria-invalid={invalid}
-          className="w-full justify-between border-border bg-muted/60 text-foreground font-normal"
+          className="w-full justify-between font-normal"
         >
-          {selectedCar ? `${selectedCar.name} - ${selectedCar.licensePlate ?? '-'}` : 'Ketik atau pilih kendaraan'}
+          {selectedCar
+            ? `${selectedCar.name} - ${selectedCar.licensePlate ?? '-'}`
+            : 'Ketik atau pilih kendaraan'}
           <span className="ml-2 text-xs text-muted-foreground">⌄</span>
         </Button>
       </PopoverTrigger>
@@ -122,7 +143,7 @@ function CarAutocomplete({
         align="start"
         sideOffset={4}
         avoidCollisions={false}
-        className="w-[--radix-popover-trigger-width] border-border bg-card p-0"
+        className="w-[--radix-popover-trigger-width] p-0"
       >
         <Command shouldFilter={false}>
           <CommandInput
@@ -358,11 +379,14 @@ export function DriverView() {
     }
 
     setIsSubmitting(true);
-    const result = await purchaseFuel({
-      carId: selectedDrivingStatus.car.id,
-      totalAmount,
-      date: new Date(),
-    }, receiptFile);
+    const result = await purchaseFuel(
+      {
+        carId: selectedDrivingStatus.car.id,
+        totalAmount,
+        date: new Date(),
+      },
+      receiptFile,
+    );
 
     if (result.error) {
       toast.error(result.error);
@@ -387,384 +411,375 @@ export function DriverView() {
 
   if (loading) {
     return (
-      <div className="flex h-[60vh] items-center justify-center">
-        <div className="text-center">
-          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-border border-t-blue-500" />
-          <p className="mt-4 text-muted-foreground">Memuat status...</p>
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div className="space-y-2">
+            <Skeleton className="h-4 w-28" />
+            <Skeleton className="h-7 w-48" />
+          </div>
+          <Skeleton className="h-9 w-36" />
         </div>
-      </div>
-    );
-  }
-
-  // Not driving - show start button
-  if (drivingStatus.length === 0) {
-    return (
-      <>
-        <div className="flex h-[60vh] items-center justify-center">
-          <Card className="w-full max-w-sm border-border bg-card/60">
-            <CardHeader className="text-center">
-              <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-muted">
-                <Car className="h-10 w-10 text-muted-foreground" />
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Card>
+            <CardContent className="space-y-4 pt-6">
+              <div className="flex items-center gap-3">
+                <Skeleton className="size-14 rounded-xl" />
+                <div className="space-y-2">
+                  <Skeleton className="h-4 w-32" />
+                  <Skeleton className="h-6 w-44" />
+                </div>
               </div>
-              <CardTitle className="text-xl text-foreground">Mode Driver</CardTitle>
-              <p className="text-sm text-muted-foreground">
-                Anda belum mengendarai kendaraan
-              </p>
-            </CardHeader>
-            <CardContent>
-              <Button
-                className="w-full bg-blue-600 hover:bg-blue-500"
-                size="lg"
-                onClick={() => setShowStartDialog(true)}
-              >
-                <Play className="mr-2 h-5 w-5" />
-                Mulai Mengendarai
-              </Button>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Skeleton className="h-16 w-full rounded-lg" />
+                <Skeleton className="h-16 w-full rounded-lg" />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Skeleton className="h-16 w-full rounded-lg" />
+                <Skeleton className="h-16 w-full rounded-lg" />
+              </div>
             </CardContent>
           </Card>
         </div>
-
-        {/* Start Driving Dialog */}
-        <Dialog open={showStartDialog} onOpenChange={setShowStartDialog}>
-          <DialogContent className="border-border bg-card">
-            <DialogHeader>
-              <DialogTitle className="text-foreground">Mulai Mengendarai</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="space-y-2">
-                <Label className="text-foreground">Pilih Kendaraan</Label>
-                <CarAutocomplete
-                  cars={cars}
-                  value={selectedCarId}
-                  onChange={(value) => {
-                    setSelectedCarId(value);
-                    clearStartDrivingError('car');
-                  }}
-                  triggerRef={carSelectRef}
-                  invalid={Boolean(startDrivingErrors.car)}
-                />
-                {busyCars.length > 0 && (
-                  <div className="space-y-1 rounded-lg border border-amber-500/20 bg-amber-500/5 p-2">
-                    <p className="text-xs font-medium text-amber-400">Sedang digunakan driver lain</p>
-                    {busyCars.map((usage) => (
-                      <div key={usage.id} className="flex items-center justify-between text-xs text-muted-foreground">
-                        <span>{usage.car.name} ({usage.car.licensePlate ?? '-'})</span>
-                        <span>{usage.user.name ?? usage.user.username}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-                {startDrivingErrors.car ? (
-                  <p className="text-xs text-red-400">{startDrivingErrors.car}</p>
-                ) : null}
-              </div>
-              <div className="space-y-2">
-                <Label className="text-foreground">Tujuan Penggunaan</Label>
-                <Input
-                  ref={purposeInputRef}
-                  value={purpose}
-                  onChange={(e) => {
-                    setPurpose(e.target.value);
-                    clearStartDrivingError('purpose');
-                  }}
-                  placeholder="Antar jemput, dinas, dll"
-                  className="border-border bg-muted/60 text-foreground"
-                  aria-invalid={Boolean(startDrivingErrors.purpose)}
-                />
-                {startDrivingErrors.purpose ? (
-                  <p className="text-xs text-red-400">{startDrivingErrors.purpose}</p>
-                ) : null}
-              </div>
-              <div className="space-y-2">
-                <Label className="text-foreground">Tempat Tujuan</Label>
-                <Input
-                  ref={destinationInputRef}
-                  value={destination}
-                  onChange={(e) => {
-                    setDestination(e.target.value);
-                    clearStartDrivingError('destination');
-                  }}
-                  placeholder="Jakarta, Bandung, dll"
-                  className="border-border bg-muted/60 text-foreground"
-                  aria-invalid={Boolean(startDrivingErrors.destination)}
-                  
-                />
-                {startDrivingErrors.destination ? (
-                  <p className="text-xs text-red-400">{startDrivingErrors.destination}</p>
-                ) : null}
-              </div>
-              <div className="space-y-2">
-                <Label className="text-foreground">Estimasi Penggunaan</Label>
-                <div className="grid grid-cols-[1fr_120px] gap-2">
-                  <Input
-                    ref={estimateValueInputRef}
-                    type="number"
-                    min="1"
-                    required
-                    value={estimatedDurationValue}
-                    onChange={(e) => {
-                      setEstimatedDurationValue(e.target.value);
-                      clearStartDrivingError('estimateValue');
-                    }}
-                    placeholder="Contoh: 30"
-                    className="border-border bg-muted/60 text-foreground"
-                    inputMode="numeric"
-                    aria-invalid={Boolean(startDrivingErrors.estimateValue)}
-                  />
-                  <Select
-                    value={estimatedDurationUnit}
-                    onValueChange={(value) => {
-                      setEstimatedDurationUnit(value as EstimateUnit);
-                      clearStartDrivingError('estimateUnit');
-                    }}
-                  >
-                    <SelectTrigger
-                      ref={estimateUnitSelectRef}
-                      aria-invalid={Boolean(startDrivingErrors.estimateUnit)}
-                      className="border-border bg-muted/60 text-foreground"
-                    >
-                      <SelectValue placeholder="Satuan" />
-                    </SelectTrigger>
-                    <SelectContent className="border-border bg-card">
-                      <SelectItem value="minutes">Menit</SelectItem>
-                      <SelectItem value="hours">Jam</SelectItem>
-                      <SelectItem value="days">Hari</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                {startDrivingErrors.estimateValue || startDrivingErrors.estimateUnit ? (
-                  <p className="text-xs text-red-400">
-                    {startDrivingErrors.estimateValue ?? startDrivingErrors.estimateUnit}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setShowStartDialog(false)} className="border-border">
-                Batal
-              </Button>
-              <Button
-                onClick={handleStartDriving}
-                disabled={isSubmitting}
-                className="bg-blue-600 hover:bg-blue-500"
-              >
-                {isSubmitting ? 'Memulai...' : 'Mulai'}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </>
+      </div>
     );
   }
 
-  // Currently driving - show all active vehicles
   return (
     <>
-      <div className="space-y-4 sm:space-y-6">
-        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-sm text-muted-foreground">Armada aktif</p>
-            <h1 className="text-xl font-bold text-foreground">Sedang Digunakan ({drivingStatus.length})</h1>
-          </div>
-          <Button className="w-full sm:w-auto" variant="outline" onClick={() => setShowStartDialog(true)}>
-            <Play className="mr-2 h-4 w-4" /> Tambah Armada
-          </Button>
+      {drivingStatus.length === 0 ? (
+        <div className="flex min-h-[60vh] items-center justify-center">
+          <Empty className="max-w-sm border">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Car />
+              </EmptyMedia>
+              <EmptyTitle>Mode Driver</EmptyTitle>
+              <EmptyDescription>
+                Anda belum mengendarai kendaraan. Pilih armada tersedia untuk mulai mencatat perjalanan.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button className="w-full" size="lg" onClick={() => setShowStartDialog(true)}>
+                <Play className="size-4" />
+                Mulai Mengendarai
+              </Button>
+            </EmptyContent>
+          </Empty>
         </div>
-
-        <div className="grid gap-4 lg:grid-cols-2">
-        {drivingStatus.map((status) => (
-        <Card key={status.id} className="min-w-0 overflow-hidden border-blue-500/30 bg-gradient-to-br from-blue-500/10 to-cyan-500/5">
-          <CardContent className="min-w-0 p-4 sm:p-6">
-            <div className="flex flex-col gap-4">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-blue-500/20">
-                    <Car className="h-8 w-8 text-blue-400" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-sm text-muted-foreground">Sedang Mengendarai</p>
-                    <h2 className="break-words text-xl sm:text-2xl font-bold text-foreground">{status.car.name}</h2>
-                    <p className="break-words text-sm text-muted-foreground">{status.car.licensePlate}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="flex items-center gap-2 rounded-lg bg-muted/60 p-3">
-                  <Navigation className="h-4 w-4 text-muted-foreground" />
-                  <div className="min-w-0">
-                    <p className="text-xs text-muted-foreground">Keperluan</p>
-                <p className="break-words text-sm font-medium text-foreground">{status.purpose}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 rounded-lg bg-muted/60 p-3">
-                  <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <div className="min-w-0">
-                    <p className="text-xs text-muted-foreground">Tujuan</p>
-                <p className="break-words text-sm font-medium text-foreground">{status.destination}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between text-xs text-muted-foreground mt-2 border-t border-border/50 pt-3">
-                <p>Mulai: {formatDate(status.startTime)}</p>
-                <div className="flex flex-col items-end gap-1">
-                  {formatUsageEstimate(status) && (
-                    <p className="rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-0.5 font-medium text-amber-500">
-                      Estimasi: {formatUsageEstimate(status)}
-                    </p>
-                  )}
-                  {(() => {
-                    const remainingTime = formatRemainingTime(status, currentTime);
-                    return remainingTime ? (
-                      <p className={remainingTime.expired ? 'font-medium text-red-400' : 'font-medium text-cyan-400'}>
-                        <Clock3 className="mr-1 inline h-3 w-3" />
-                        {remainingTime.label}
-                      </p>
-                    ) : null;
-                  })()}
-                </div>
-              </div>
+      ) : (
+        <div className="space-y-6">
+          <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">Armada aktif</p>
+              <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                Sedang Digunakan ({drivingStatus.length})
+              </h1>
             </div>
-        {/* Quick Actions */}
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Button
-            size="lg"
-            className="h-auto flex-col gap-2 bg-amber-600 py-4 hover:bg-amber-500"
-            onClick={() => { setSelectedDrivingStatus(status); setShowRefuelDialog(true); }}
-          >
-            <Fuel className="h-6 w-6" />
-            <span>Isi BBM</span>
-          </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            className="h-auto flex-col gap-2 border-emerald-500/50 py-4 text-emerald-400 hover:bg-emerald-500/10"
-            onClick={() => { setSelectedDrivingStatus(status); setShowEndDialog(true); }}
-          >
-            <StopCircle className="h-6 w-6" />
-            <span>Selesai Mengendarai</span>
-          </Button>
-        </div>
+            <Button className="w-full sm:w-auto" variant="outline" onClick={() => setShowStartDialog(true)}>
+              <Play className="size-4" />
+              Tambah Armada
+            </Button>
+          </div>
 
-        {/* QR Code Display */}
-        {status.car.barcodeString && (
-          <QRCodeDisplay
-            value={status.car.barcodeString}
-            carName={status.car.name}
-            licensePlate={status.car.licensePlate}
-          />
-        )}
-        </CardContent>
-        </Card>
-        ))}
-        </div>
-      </div>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {drivingStatus.map((status) => (
+              <Card key={status.id} className="min-w-0 overflow-hidden border-primary/30 bg-primary/5">
+                <CardContent className="min-w-0 space-y-4 p-4 sm:p-6">
+                  <div className="flex flex-col gap-4">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+                          <Car className="size-8 text-primary" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm text-muted-foreground">Sedang Mengendarai</p>
+                          <h2 className="break-words text-xl font-bold text-foreground sm:text-2xl">
+                            {status.car.name}
+                          </h2>
+                          <p className="break-words text-sm text-muted-foreground">
+                            {status.car.licensePlate}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
 
-      {/* Add another vehicle while one or more vehicles are active */}
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="flex items-center gap-2 rounded-lg bg-muted/60 p-3">
+                        <Navigation className="size-4 shrink-0 text-muted-foreground" />
+                        <div className="min-w-0">
+                          <p className="text-xs text-muted-foreground">Keperluan</p>
+                          <p className="break-words text-sm font-medium text-foreground">
+                            {status.purpose}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 rounded-lg bg-muted/60 p-3">
+                        <MapPin className="size-4 shrink-0 text-muted-foreground" />
+                        <div className="min-w-0">
+                          <p className="text-xs text-muted-foreground">Tujuan</p>
+                          <p className="break-words text-sm font-medium text-foreground">
+                            {status.destination}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-border/50 pt-3 text-xs text-muted-foreground">
+                      <p>Mulai: {formatDate(status.startTime)}</p>
+                      <div className="flex flex-col items-end gap-1">
+                        {formatUsageEstimate(status) && (
+                          <p className="rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-medium text-amber-600 dark:text-amber-400">
+                            Estimasi: {formatUsageEstimate(status)}
+                          </p>
+                        )}
+                        {(() => {
+                          const remainingTime = formatRemainingTime(status, currentTime);
+                          return remainingTime ? (
+                            <p
+                              className={
+                                remainingTime.expired
+                                  ? 'font-medium text-destructive'
+                                  : 'font-medium text-primary'
+                              }
+                            >
+                              <Clock3 className="mr-1 inline size-3" />
+                              {remainingTime.label}
+                            </p>
+                          ) : null;
+                        })()}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Quick Actions */}
+                  <div className="grid gap-3 pt-1 sm:grid-cols-2">
+                    <Button
+                      size="lg"
+                      className="h-auto flex-col gap-1.5 py-4"
+                      onClick={() => {
+                        setSelectedDrivingStatus(status);
+                        setShowRefuelDialog(true);
+                      }}
+                    >
+                      <Fuel className="size-5" />
+                      <span>Isi BBM</span>
+                    </Button>
+                    <Button
+                      size="lg"
+                      variant="outline"
+                      className="h-auto flex-col gap-1.5 border-emerald-500/40 py-4 text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400"
+                      onClick={() => {
+                        setSelectedDrivingStatus(status);
+                        setShowEndDialog(true);
+                      }}
+                    >
+                      <StopCircle className="size-5" />
+                      <span>Selesai Mengendarai</span>
+                    </Button>
+                  </div>
+
+                  {/* QR Code Display */}
+                  {status.car.barcodeString && (
+                    <QRCodeDisplay
+                      value={status.car.barcodeString}
+                      carName={status.car.name}
+                      licensePlate={status.car.licensePlate}
+                    />
+                  )}
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Single Unified Start Driving Dialog */}
       <Dialog open={showStartDialog} onOpenChange={setShowStartDialog}>
-        <DialogContent className="border-border bg-card">
+        <DialogContent>
           <DialogHeader>
-            <DialogTitle className="text-foreground">Tambah Armada</DialogTitle>
+            <DialogTitle>
+              {drivingStatus.length === 0 ? 'Mulai Mengendarai' : 'Tambah Armada'}
+            </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label className="text-foreground">Pilih Kendaraan Tersedia</Label>
+              <Label>Pilih Kendaraan Tersedia</Label>
               <CarAutocomplete
                 cars={cars}
                 value={selectedCarId}
-                onChange={setSelectedCarId}
+                onChange={(value) => {
+                  setSelectedCarId(value);
+                  clearStartDrivingError('car');
+                }}
+                triggerRef={carSelectRef}
+                invalid={Boolean(startDrivingErrors.car)}
               />
               {busyCars.length > 0 && (
-                <div className="space-y-1 rounded-lg border border-amber-500/20 bg-amber-500/5 p-2">
-                  <p className="text-xs font-medium text-amber-400">Armada dipakai driver lain</p>
+                <div className="space-y-1 rounded-lg border border-amber-500/40 bg-amber-500/10 p-2">
+                  <p className="text-xs font-medium text-amber-600 dark:text-amber-400">
+                    Sedang digunakan driver lain
+                  </p>
                   {busyCars.map((usage) => (
-                    <div key={usage.id} className="flex justify-between gap-2 text-xs text-muted-foreground">
-                      <span>{usage.car.name} ({usage.car.licensePlate ?? '-'})</span>
+                    <div
+                      key={usage.id}
+                      className="flex items-center justify-between gap-2 text-xs text-muted-foreground"
+                    >
+                      <span>
+                        {usage.car.name} ({usage.car.licensePlate ?? '-'})
+                      </span>
                       <span>{usage.user.name ?? usage.user.username}</span>
                     </div>
                   ))}
                 </div>
               )}
+              {startDrivingErrors.car ? (
+                <p className="text-xs text-destructive">{startDrivingErrors.car}</p>
+              ) : null}
             </div>
+
             <div className="space-y-2">
-              <Label className="text-foreground">Tujuan Penggunaan</Label>
-              <Input value={purpose} onChange={(event) => setPurpose(event.target.value)} placeholder="Antar jemput, dinas, dll" className="border-border bg-muted/60 text-foreground" />
+              <Label>Tujuan Penggunaan</Label>
+              <Input
+                ref={purposeInputRef}
+                value={purpose}
+                onChange={(e) => {
+                  setPurpose(e.target.value);
+                  clearStartDrivingError('purpose');
+                }}
+                placeholder="Antar jemput, dinas, dll"
+                aria-invalid={Boolean(startDrivingErrors.purpose)}
+              />
+              {startDrivingErrors.purpose ? (
+                <p className="text-xs text-destructive">{startDrivingErrors.purpose}</p>
+              ) : null}
             </div>
+
             <div className="space-y-2">
-              <Label className="text-foreground">Tempat Tujuan</Label>
-              <Input value={destination} onChange={(event) => setDestination(event.target.value)} placeholder="Jakarta, Bandung, dll" className="border-border bg-muted/60 text-foreground" />
+              <Label>Tempat Tujuan</Label>
+              <Input
+                ref={destinationInputRef}
+                value={destination}
+                onChange={(e) => {
+                  setDestination(e.target.value);
+                  clearStartDrivingError('destination');
+                }}
+                placeholder="Jakarta, Bandung, dll"
+                aria-invalid={Boolean(startDrivingErrors.destination)}
+              />
+              {startDrivingErrors.destination ? (
+                <p className="text-xs text-destructive">{startDrivingErrors.destination}</p>
+              ) : null}
             </div>
+
             <div className="space-y-2">
-              <Label className="text-foreground">Estimasi Penggunaan</Label>
+              <Label>Estimasi Penggunaan</Label>
               <div className="grid grid-cols-[1fr_120px] gap-2">
-                <Input type="number" min="1" value={estimatedDurationValue} onChange={(event) => setEstimatedDurationValue(event.target.value)} placeholder="Contoh: 30" className="border-border bg-muted/60 text-foreground" />
-                <Select value={estimatedDurationUnit} onValueChange={(value) => setEstimatedDurationUnit(value as EstimateUnit)}>
-                  <SelectTrigger className="border-border bg-muted/60 text-foreground"><SelectValue placeholder="Satuan" /></SelectTrigger>
-                  <SelectContent className="border-border bg-card">
+                <Input
+                  ref={estimateValueInputRef}
+                  type="number"
+                  min="1"
+                  required
+                  value={estimatedDurationValue}
+                  onChange={(e) => {
+                    setEstimatedDurationValue(e.target.value);
+                    clearStartDrivingError('estimateValue');
+                  }}
+                  placeholder="Contoh: 30"
+                  inputMode="numeric"
+                  aria-invalid={Boolean(startDrivingErrors.estimateValue)}
+                />
+                <Select
+                  value={estimatedDurationUnit}
+                  onValueChange={(value) => {
+                    setEstimatedDurationUnit(value as EstimateUnit);
+                    clearStartDrivingError('estimateUnit');
+                  }}
+                >
+                  <SelectTrigger
+                    ref={estimateUnitSelectRef}
+                    aria-invalid={Boolean(startDrivingErrors.estimateUnit)}
+                  >
+                    <SelectValue placeholder="Satuan" />
+                  </SelectTrigger>
+                  <SelectContent>
                     <SelectItem value="minutes">Menit</SelectItem>
                     <SelectItem value="hours">Jam</SelectItem>
                     <SelectItem value="days">Hari</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
+              {startDrivingErrors.estimateValue || startDrivingErrors.estimateUnit ? (
+                <p className="text-xs text-destructive">
+                  {startDrivingErrors.estimateValue ?? startDrivingErrors.estimateUnit}
+                </p>
+              ) : null}
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowStartDialog(false)} className="border-border">Batal</Button>
-            <Button onClick={handleStartDriving} disabled={isSubmitting} className="bg-blue-600 hover:bg-blue-500">
+            <Button variant="outline" onClick={() => setShowStartDialog(false)}>
+              Batal
+            </Button>
+            <Button onClick={handleStartDriving} disabled={isSubmitting}>
               {isSubmitting ? 'Memulai...' : 'Mulai'}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* End Driving Dialog */}
-      <Dialog open={showEndDialog} onOpenChange={setShowEndDialog}>
-        <DialogContent className="border-border bg-card">
-          <DialogHeader>
-            <DialogTitle className="text-foreground">Selesai Mengendarai</DialogTitle>
-          </DialogHeader>
-          <div className="py-4 space-y-2">
-            <p className="text-muted-foreground">
-            Kendaraan: <span className="text-foreground">{selectedDrivingStatus?.car.name}</span>
-            </p>
-            <p className="text-muted-foreground">
-            Tujuan: <span className="text-foreground">{selectedDrivingStatus?.purpose}</span>
-            </p>
-            <p className="text-muted-foreground">
-            Mulai: <span className="text-foreground">{selectedDrivingStatus ? formatDate(selectedDrivingStatus.startTime) : '-'}</span>
-            </p>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowEndDialog(false)} className="border-border">
-              Batal
-            </Button>
-            <Button onClick={handleEndDriving} disabled={isSubmitting} className="bg-emerald-600 hover:bg-emerald-500">
+      {/* End Driving AlertDialog */}
+      <AlertDialog open={showEndDialog} onOpenChange={setShowEndDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Selesai Mengendarai?</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-1 pt-2 text-sm">
+                <p>
+                  Kendaraan:{' '}
+                  <span className="font-medium text-foreground">
+                    {selectedDrivingStatus?.car.name}
+                  </span>
+                </p>
+                <p>
+                  Tujuan:{' '}
+                  <span className="font-medium text-foreground">
+                    {selectedDrivingStatus?.purpose}
+                  </span>
+                </p>
+                <p>
+                  Mulai:{' '}
+                  <span className="font-medium text-foreground">
+                    {selectedDrivingStatus ? formatDate(selectedDrivingStatus.startTime) : '-'}
+                  </span>
+                </p>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isSubmitting}>Batal</AlertDialogCancel>
+            <AlertDialogAction onClick={handleEndDriving} disabled={isSubmitting}>
               {isSubmitting ? 'Menyimpan...' : 'Selesai'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Refuel Dialog */}
       <Dialog open={showRefuelDialog} onOpenChange={setShowRefuelDialog}>
-        <DialogContent className="border-border bg-card">
+        <DialogContent>
           <DialogHeader>
-          <DialogTitle className="text-foreground">Isi BBM - {selectedDrivingStatus?.car.name}</DialogTitle>
+            <DialogTitle>Isi BBM - {selectedDrivingStatus?.car.name}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
-              <Label className="text-foreground">Total Biaya</Label>
+              <Label>Total Biaya</Label>
               <NominalInput
                 value={totalAmount ?? undefined}
                 onValueChange={(values) => setTotalAmount(values.floatValue ?? null)}
                 placeholder="Contoh: 500.000"
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-foreground">Nota/Struk</Label>
+              <Label>Nota/Struk</Label>
               <input
                 ref={receiptInputRef}
                 type="file"
@@ -784,7 +799,6 @@ export function DriverView() {
                     type="button"
                     variant="outline"
                     onClick={() => receiptInputRef.current?.click()}
-                    className="border-border"
                   >
                     Ganti Nota
                   </Button>
@@ -794,7 +808,7 @@ export function DriverView() {
                   type="button"
                   variant="outline"
                   onClick={() => receiptInputRef.current?.click()}
-                  className="border-dashed border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground"
+                  className="w-full border-dashed text-muted-foreground"
                 >
                   Upload Nota/Struk
                 </Button>
@@ -803,20 +817,19 @@ export function DriverView() {
             {totalAmount && totalAmount > 0 && (
               <div className="rounded-lg bg-muted/60 p-3 text-center">
                 <p className="text-sm text-muted-foreground">Total</p>
-                <p className="text-xl font-bold text-amber-400">
+                <p className="text-xl font-bold text-amber-600 dark:text-amber-400">
                   {formatRupiah(totalAmount)}
                 </p>
               </div>
             )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowRefuelDialog(false)} className="border-border">
+            <Button variant="outline" onClick={() => setShowRefuelDialog(false)}>
               Batal
             </Button>
             <Button
               onClick={handleRefuel}
               disabled={isSubmitting || !totalAmount || !receiptFile}
-              className="bg-amber-600 hover:bg-amber-500"
             >
               {isSubmitting ? 'Menyimpan...' : 'Simpan'}
             </Button>

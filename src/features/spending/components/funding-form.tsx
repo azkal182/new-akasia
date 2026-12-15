@@ -78,7 +78,6 @@ export function FundingForm({ taskId, funding, isLocked }: FundingFormProps) {
                 onValueChange={(values) => field.onChange(values.floatValue ?? 0)}
                 name={field.name}
                 onBlur={field.onBlur}
-                className="border-border bg-muted/60 text-foreground"
                 disabled={isLocked}
               />
             )}
@@ -90,7 +89,6 @@ export function FundingForm({ taskId, funding, isLocked }: FundingFormProps) {
             type="date"
             value={form.watch('receivedAt') instanceof Date ? form.watch('receivedAt')?.toISOString().split('T')[0] : ''}
             onChange={(event) => form.setValue('receivedAt', new Date(event.target.value))}
-            className="border-border bg-muted/60 text-foreground"
             disabled={isLocked}
           />
         </div>
@@ -100,7 +98,6 @@ export function FundingForm({ taskId, funding, isLocked }: FundingFormProps) {
           <Label className="text-foreground">Sumber</Label>
           <Input
             {...form.register('source')}
-            className="border-border bg-muted/60 text-foreground"
             disabled={isLocked}
           />
         </div>
@@ -108,12 +105,11 @@ export function FundingForm({ taskId, funding, isLocked }: FundingFormProps) {
           <Label className="text-foreground">Catatan</Label>
           <Textarea
             {...form.register('notes')}
-            className="border-border bg-muted/60 text-foreground"
             disabled={isLocked}
           />
         </div>
       </div>
-      <Button type="submit" disabled={isSubmitting || isLocked} className="bg-blue-600 hover:bg-blue-500">
+      <Button type="submit" disabled={isSubmitting || isLocked}>
         {isSubmitting ? 'Menyimpan...' : funding ? 'Perbarui Pendanaan' : 'Simpan Pendanaan'}
       </Button>
     </form>

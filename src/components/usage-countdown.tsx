@@ -44,7 +44,7 @@ export function UsageCountdown({ usage, align = 'left' }: UsageCountdownProps) {
   return (
     <div className={`space-y-0.5 text-xs ${align === 'right' ? 'text-right' : ''}`}>
       <p className="text-muted-foreground">Estimasi: {formatUsageEstimate(usage)}</p>
-      <p className={expired ? 'font-medium text-red-400' : 'font-medium text-cyan-400'}>
+      <p className={expired ? 'font-medium text-destructive' : 'font-medium text-primary'}>
         <Clock3 className="mr-1 inline h-3 w-3" />
         {remainingSeconds === null
           ? 'Menghitung...'

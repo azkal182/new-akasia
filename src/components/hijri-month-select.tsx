@@ -48,7 +48,7 @@ export function HijriMonthSelect({ onMonthChange, defaultYear, defaultMonth }: H
           <SelectTrigger className="w-24 border-border bg-muted/60 text-foreground">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="border-border bg-card">
+          <SelectContent>
             {years.map((y) => (
               <SelectItem key={y} value={y.toString()}>
                 {y}
@@ -63,7 +63,7 @@ export function HijriMonthSelect({ onMonthChange, defaultYear, defaultMonth }: H
           <SelectTrigger className="w-40 border-border bg-muted/60 text-foreground">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="border-border bg-card">
+          <SelectContent>
             {hijriMonths.map((m) => (
               <SelectItem key={m.value} value={m.value.toString()}>
                 {m.label}

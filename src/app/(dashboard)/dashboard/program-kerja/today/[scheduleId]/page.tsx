@@ -401,12 +401,12 @@ export default function ProgramKerjaTodaySubmitPage() {
         </Link>
       </div>
 
-      <Card className="border-border bg-card/60">
+      <Card>
         <CardHeader>
           <CardTitle className="text-foreground">1) Start / Load Session</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <Button onClick={() => void ensureSession()} disabled={loadingSession} className="bg-blue-600 hover:bg-blue-500">
+          <Button onClick={() => void ensureSession()} disabled={loadingSession}>
             {loadingSession ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -417,7 +417,7 @@ export default function ProgramKerjaTodaySubmitPage() {
             )}
           </Button>
 
-          {sessionError ? <p className="text-sm text-red-300">{sessionError}</p> : null}
+          {sessionError ? <p className="text-sm text-destructive">{sessionError}</p> : null}
 
           {session ? (
             <div className="space-y-4">
@@ -476,7 +476,7 @@ export default function ProgramKerjaTodaySubmitPage() {
       </Card>
 
       {session ? (
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader>
             <CardTitle className="text-foreground">2) Upload Evidence</CardTitle>
           </CardHeader>
@@ -547,7 +547,7 @@ export default function ProgramKerjaTodaySubmitPage() {
                           href={photo.url ?? '#'}
                           target="_blank"
                           rel="noreferrer"
-                          className="max-w-[75%] truncate text-blue-300 hover:underline"
+                          className="max-w-[75%] truncate text-primary hover:underline"
                         >
                           {photo.label}
                         </a>
@@ -571,7 +571,7 @@ export default function ProgramKerjaTodaySubmitPage() {
                 <div className="space-y-2">
                   {session.documents.map((document) => (
                     <div key={document.id} className="flex items-center justify-between gap-2 rounded-md bg-muted/60 p-2 text-sm">
-                      <a href={document.url ?? '#'} target="_blank" rel="noreferrer" className="truncate text-blue-300 hover:underline">
+                      <a href={document.url ?? '#'} target="_blank" rel="noreferrer" className="truncate text-primary hover:underline">
                         {document.label}
                       </a>
                       <Button
@@ -589,13 +589,13 @@ export default function ProgramKerjaTodaySubmitPage() {
               </div>
             </div>
 
-            {uploadError ? <p className="text-sm text-red-300">{uploadError}</p> : null}
+            {uploadError ? <p className="text-sm text-destructive">{uploadError}</p> : null}
           </CardContent>
         </Card>
       ) : null}
 
       {session ? (
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader>
             <CardTitle className="text-foreground">3) Submit Session</CardTitle>
           </CardHeader>
@@ -628,7 +628,7 @@ export default function ProgramKerjaTodaySubmitPage() {
                 </div>
               ) : null}
 
-              <Button type="submit" disabled={submitLoading || !canSubmit} className="bg-blue-600 hover:bg-blue-500">
+              <Button type="submit" disabled={submitLoading || !canSubmit}>
                 {submitLoading
                   ? 'Mengirim...'
                   : isFinalSession
@@ -636,17 +636,17 @@ export default function ProgramKerjaTodaySubmitPage() {
                     : 'Submit Session'}
               </Button>
               {!isFinalSession && !isEvidenceEnough ? (
-                <p className="text-xs text-amber-300">
+                <p className="text-xs text-amber-600 dark:text-amber-400">
                   Session belum bisa disubmit karena evidence belum memenuhi minimum upload.
                 </p>
               ) : null}
               {isFinalSession ? (
-                <p className="text-xs text-blue-300">
+                <p className="text-xs text-primary">
                   Session sudah final. Anda masih bisa melihat bukti dan status terbaru.
                 </p>
               ) : null}
-              {submitError ? <p className="text-sm text-red-300">{submitError}</p> : null}
-              {submitSuccess ? <p className="text-sm text-emerald-300">{submitSuccess}</p> : null}
+              {submitError ? <p className="text-sm text-destructive">{submitError}</p> : null}
+              {submitSuccess ? <p className="text-sm text-emerald-600 dark:text-emerald-400">{submitSuccess}</p> : null}
             </form>
           </CardContent>
         </Card>

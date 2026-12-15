@@ -16,7 +16,7 @@ import { toast } from 'sonner';
 import { formatDate, formatRupiah } from '@/lib/utils';
 import { endCarUsage, getCurrentUserDrivingStatus } from '@/features/cars/actions';
 import { purchaseFuel } from '@/features/fuel/actions';
-import { QRCodeDisplay } from '@/components/ui/qrcode-display';
+import { QRCodeDisplay } from '@/components/qrcode-display';
 import { NominalInput } from '@/components/inputs/nominal-input';
 
 type DrivingStatus = Awaited<ReturnType<typeof getCurrentUserDrivingStatus>>[number];
@@ -101,9 +101,9 @@ export function DriverStatusCard({ drivingStatus, onStatusChange }: DriverStatus
 
   return (
     <>
-      <Card className="w-full min-w-0 overflow-hidden border-blue-500/30 bg-gradient-to-r from-blue-500/10 to-blue-600/5">
+      <Card className="w-full min-w-0 overflow-hidden border-primary/40 bg-primary/5">
         <CardHeader className="pb-2">
-          <CardTitle className="flex items-center gap-2 text-blue-400">
+          <CardTitle className="flex items-center gap-2 text-primary">
             <Car className="h-5 w-5" />
             Sedang Mengendarai
           </CardTitle>
@@ -125,7 +125,7 @@ export function DriverStatusCard({ drivingStatus, onStatusChange }: DriverStatus
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-full border-amber-500/50 text-amber-400 hover:bg-amber-500/10 sm:w-auto"
+                  className="w-full border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 sm:w-auto"
                   onClick={() => setShowRefuelDialog(true)}
               >
                 <Fuel className="mr-2 h-4 w-4" />
@@ -134,7 +134,7 @@ export function DriverStatusCard({ drivingStatus, onStatusChange }: DriverStatus
                 <Button
                   variant="outline"
                   size="sm"
-                  className="w-full border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10 sm:w-auto"
+                  className="w-full border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 sm:w-auto"
                 onClick={() => setShowEndDialog(true)}
               >
                 <StopCircle className="mr-2 h-4 w-4" />
@@ -157,7 +157,7 @@ export function DriverStatusCard({ drivingStatus, onStatusChange }: DriverStatus
 
       {/* End Usage Dialog */}
       <Dialog open={showEndDialog} onOpenChange={setShowEndDialog}>
-        <DialogContent className="border-border bg-card">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle className="text-foreground">Selesaikan Penggunaan</DialogTitle>
           </DialogHeader>
@@ -176,7 +176,7 @@ export function DriverStatusCard({ drivingStatus, onStatusChange }: DriverStatus
             <Button variant="outline" onClick={() => setShowEndDialog(false)} className="border-border">
               Batal
             </Button>
-            <Button onClick={handleEndUsage} disabled={isSubmitting} className="bg-emerald-600 hover:bg-emerald-500">
+            <Button onClick={handleEndUsage} disabled={isSubmitting}>
               {isSubmitting ? 'Menyimpan...' : 'Selesai'}
             </Button>
           </DialogFooter>
@@ -185,7 +185,7 @@ export function DriverStatusCard({ drivingStatus, onStatusChange }: DriverStatus
 
       {/* Refuel Dialog */}
       <Dialog open={showRefuelDialog} onOpenChange={setShowRefuelDialog}>
-        <DialogContent className="border-border bg-card">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle className="text-foreground">Isi BBM - {drivingStatus.car.name}</DialogTitle>
           </DialogHeader>
@@ -196,7 +196,6 @@ export function DriverStatusCard({ drivingStatus, onStatusChange }: DriverStatus
                 value={totalAmount ?? undefined}
                 onValueChange={(values) => setTotalAmount(values.floatValue ?? null)}
                 placeholder="Contoh: 500.000"
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
             <div className="space-y-2">
@@ -239,7 +238,7 @@ export function DriverStatusCard({ drivingStatus, onStatusChange }: DriverStatus
             {totalAmount && totalAmount > 0 && (
               <div className="rounded-lg bg-muted/60 p-3 text-center">
                 <p className="text-sm text-muted-foreground">Total</p>
-                <p className="text-xl font-bold text-amber-400">
+                <p className="text-xl font-bold text-amber-600 dark:text-amber-400">
                   {formatRupiah(totalAmount)}
                 </p>
               </div>
@@ -252,7 +251,6 @@ export function DriverStatusCard({ drivingStatus, onStatusChange }: DriverStatus
             <Button
               onClick={handleRefuel}
               disabled={isSubmitting || !totalAmount || !receiptFile}
-              className="bg-amber-600 hover:bg-amber-500"
             >
               {isSubmitting ? 'Menyimpan...' : 'Simpan'}
             </Button>

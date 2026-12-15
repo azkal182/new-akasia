@@ -60,8 +60,8 @@ export function SettlementActions({ taskId, refundDue, reimburseDue, isLocked }:
   return (
     <div className="space-y-4">
       {refundDue > 0 && (
-        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4">
-          <p className="font-medium text-emerald-500">
+        <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-4">
+          <p className="font-medium text-emerald-600 dark:text-emerald-400">
             Pengembalian wajib disetor: {formatRupiah(refundDue)}
           </p>
           <div className="mt-3 space-y-2">
@@ -69,14 +69,12 @@ export function SettlementActions({ taskId, refundDue, reimburseDue, isLocked }:
             <Textarea
               value={refundNotes}
               onChange={(event) => setRefundNotes(event.target.value)}
-              className="border-border bg-muted/60 text-foreground"
               disabled={isLocked}
             />
             <Button
               type="button"
               onClick={handleRefund}
               disabled={isLocked || isSubmittingRefund}
-              className="bg-emerald-600 hover:bg-emerald-500"
             >
               {isSubmittingRefund ? 'Menyimpan...' : 'Tandai Pengembalian Selesai'}
             </Button>
@@ -85,8 +83,8 @@ export function SettlementActions({ taskId, refundDue, reimburseDue, isLocked }:
       )}
 
       {reimburseDue > 0 && (
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4">
-          <p className="font-medium text-amber-500">
+        <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4">
+          <p className="font-medium text-amber-600 dark:text-amber-400">
             Penggantian wajib dibayar: {formatRupiah(reimburseDue)}
           </p>
           <div className="mt-3 space-y-2">
@@ -94,14 +92,12 @@ export function SettlementActions({ taskId, refundDue, reimburseDue, isLocked }:
             <Textarea
               value={reimburseNotes}
               onChange={(event) => setReimburseNotes(event.target.value)}
-              className="border-border bg-muted/60 text-foreground"
               disabled={isLocked}
             />
             <Button
               type="button"
               onClick={handleReimburse}
               disabled={isLocked || isSubmittingReimburse}
-              className="bg-amber-600 hover:bg-amber-500"
             >
               {isSubmittingReimburse ? 'Menyimpan...' : 'Tandai Penggantian Selesai'}
             </Button>

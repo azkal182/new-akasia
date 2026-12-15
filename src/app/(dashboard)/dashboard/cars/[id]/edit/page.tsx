@@ -111,7 +111,7 @@ export default function EditCarPage({ params }: EditCarPageProps) {
       </div>
 
       {/* Form */}
-      <Card className="border-border bg-card/60 max-w-xl">
+      <Card className="max-w-xl">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
             <Car className="h-5 w-5" />
@@ -128,10 +128,9 @@ export default function EditCarPage({ params }: EditCarPageProps) {
                 id="name"
                 {...form.register('name')}
                 placeholder="Toyota Avanza"
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.name && (
-                <p className="text-sm text-red-400">{form.formState.errors.name.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.name.message}</p>
               )}
             </div>
 
@@ -143,10 +142,9 @@ export default function EditCarPage({ params }: EditCarPageProps) {
                 id="licensePlate"
                 {...form.register('licensePlate')}
                 placeholder="B 1234 ABC"
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.licensePlate && (
-                <p className="text-sm text-red-400">{form.formState.errors.licensePlate.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.licensePlate.message}</p>
               )}
             </div>
 
@@ -158,7 +156,6 @@ export default function EditCarPage({ params }: EditCarPageProps) {
                 id="chassisNumber"
                 {...form.register('chassisNumber')}
                 placeholder="MHKA1DA2XBK123456"
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
 
@@ -170,7 +167,6 @@ export default function EditCarPage({ params }: EditCarPageProps) {
                 id="bpkbOwnerName"
                 {...form.register('bpkbOwnerName')}
                 placeholder="Nama pemilik sesuai BPKB"
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
 
@@ -182,7 +178,6 @@ export default function EditCarPage({ params }: EditCarPageProps) {
                 id="barcodeString"
                 {...form.register('barcodeString')}
                 placeholder="CAR-001"
-                className="border-border bg-muted/60 text-foreground"
               />
               <div className="pt-2">
                 <p className="mb-2 text-xs text-muted-foreground">
@@ -198,7 +193,6 @@ export default function EditCarPage({ params }: EditCarPageProps) {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-blue-600 hover:bg-blue-500"
               >
                 {isSubmitting ? 'Menyimpan...' : 'Simpan Perubahan'}
               </Button>

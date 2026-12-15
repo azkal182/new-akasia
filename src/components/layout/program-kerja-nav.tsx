@@ -45,8 +45,8 @@ export function ProgramKerjaNav({ user }: ProgramKerjaNavProps) {
       <div className="flex items-center gap-4 sm:gap-6">
         {/* Logo */}
         <div className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-cyan-500">
-            <DriverIcon className="h-4 w-4 text-white" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+            <DriverIcon className="h-4 w-4 text-primary-foreground" />
           </div>
           <span className="hidden font-bold text-foreground sm:block">Akasia</span>
         </div>
@@ -67,7 +67,7 @@ export function ProgramKerjaNav({ user }: ProgramKerjaNavProps) {
                 className={cn(
                   'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all',
                   isActive
-                    ? 'bg-gradient-to-r from-blue-600/20 to-cyan-600/20 text-blue-400'
+                    ? 'bg-primary/10 text-primary'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground',
                 )}
               >
@@ -83,11 +83,10 @@ export function ProgramKerjaNav({ user }: ProgramKerjaNavProps) {
       <div className="flex items-center gap-2 sm:gap-3">
         {/* Driver Mode Toggle */}
         <div className="flex items-center gap-2 rounded-full bg-muted/60 px-2 py-1 sm:px-3 sm:py-1.5">
-          <DriverIcon className={`h-4 w-4 ${isDriverMode ? 'text-blue-400' : 'text-muted-foreground'}`} />
+          <DriverIcon className={`h-4 w-4 ${isDriverMode ? 'text-primary' : 'text-muted-foreground'}`} />
           <Switch
             checked={isDriverMode}
             onCheckedChange={toggleDriverMode}
-            className="data-[state=checked]:bg-blue-600"
           />
         </div>
 
@@ -96,7 +95,7 @@ export function ProgramKerjaNav({ user }: ProgramKerjaNavProps) {
         {/* User info */}
         <div className="flex items-center gap-2">
           <Avatar className="h-7 w-7 sm:h-8 sm:w-8">
-            <AvatarFallback className="bg-gradient-to-br from-blue-500 to-cyan-500 text-xs sm:text-sm font-medium text-white">
+            <AvatarFallback className="bg-primary text-primary-foreground text-xs sm:text-sm font-medium">
               {user.name?.charAt(0).toUpperCase() || 'U'}
             </AvatarFallback>
           </Avatar>

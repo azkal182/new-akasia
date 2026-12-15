@@ -58,7 +58,7 @@ export default function NewSpendingTaskPage() {
         </div>
       </div>
 
-      <Card className="border-border bg-card/60 max-w-xl">
+      <Card className="max-w-xl">
         <CardHeader>
           <CardTitle className="text-foreground">Informasi Anggaran</CardTitle>
         </CardHeader>
@@ -69,10 +69,9 @@ export default function NewSpendingTaskPage() {
               <Input
                 {...form.register('title')}
                 placeholder="Contoh: Pembelian material proyek A"
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.title && (
-                <p className="text-xs text-red-400">{form.formState.errors.title.message}</p>
+                <p className="text-xs text-destructive">{form.formState.errors.title.message}</p>
               )}
             </div>
             <div className="space-y-2">
@@ -80,10 +79,9 @@ export default function NewSpendingTaskPage() {
               <Textarea
                 {...form.register('description')}
                 placeholder="Catatan tambahan"
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
-            <Button type="submit" disabled={isSubmitting} className="bg-blue-600 hover:bg-blue-500">
+            <Button type="submit" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

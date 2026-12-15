@@ -61,10 +61,10 @@ export function WalletEntryForm() {
             value={form.watch('type')}
             onValueChange={(value) => form.setValue('type', value as WalletEntryType)}
           >
-            <SelectTrigger className="border-border bg-muted/60 text-foreground">
+            <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="border-border bg-card">
+            <SelectContent>
               <SelectItem value={WalletEntryType.CREDIT}>Kredit</SelectItem>
               <SelectItem value={WalletEntryType.DEBIT}>Debit</SelectItem>
             </SelectContent>
@@ -81,7 +81,6 @@ export function WalletEntryForm() {
                 onValueChange={(values) => field.onChange(values.floatValue ?? 0)}
                 name={field.name}
                 onBlur={field.onBlur}
-                className="border-border bg-muted/60 text-foreground"
               />
             )}
           />
@@ -94,18 +93,16 @@ export function WalletEntryForm() {
             type="date"
             value={form.watch('occurredAt') instanceof Date ? form.watch('occurredAt')?.toISOString().split('T')[0] : ''}
             onChange={(event) => form.setValue('occurredAt', new Date(event.target.value))}
-            className="border-border bg-muted/60 text-foreground"
           />
         </div>
         <div className="space-y-2">
           <Label className="text-foreground">Deskripsi</Label>
           <Textarea
             {...form.register('description')}
-            className="border-border bg-muted/60 text-foreground"
           />
         </div>
       </div>
-      <Button type="submit" disabled={isSubmitting} className="bg-blue-600 hover:bg-blue-500">
+      <Button type="submit" disabled={isSubmitting}>
         {isSubmitting ? 'Menyimpan...' : 'Tambah Catatan'}
       </Button>
     </form>

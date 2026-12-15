@@ -235,7 +235,7 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
         type="button"
         variant="ghost"
         size="icon"
-        className="text-red-400 hover:bg-red-500/10 hover:text-red-300"
+        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
         onClick={() => setDeleteOpen(true)}
       >
         <Trash2 className="h-4 w-4" />
@@ -264,7 +264,7 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                   href={receiptUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-sm text-blue-400 hover:text-blue-300"
+                  className="text-sm text-primary hover:text-primary/80"
                 >
                   Buka di tab baru
                 </a>
@@ -299,7 +299,6 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                     onChange={(event) =>
                       incomeForm.setValue("date", new Date(event.target.value))
                     }
-                    className="border-border bg-muted/60 text-foreground"
                     disabled={isSaving}
                   />
                 </div>
@@ -307,7 +306,6 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                   <Label className="text-foreground">Sumber</Label>
                   <Input
                     {...incomeForm.register("source")}
-                    className="border-border bg-muted/60 text-foreground"
                     disabled={isSaving}
                   />
                 </div>
@@ -326,7 +324,6 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                         }
                         name={field.name}
                         onBlur={field.onBlur}
-                        className="border-border bg-muted/60 text-foreground"
                         disabled={isSaving}
                       />
                     )}
@@ -336,7 +333,6 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                   <Label className="text-foreground">Catatan</Label>
                   <Textarea
                     {...incomeForm.register("notes")}
-                    className="border-border bg-muted/60 text-foreground"
                     disabled={isSaving}
                   />
                 </div>
@@ -351,7 +347,6 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                 </Button>
                 <Button
                   type="submit"
-                  className="bg-emerald-600 hover:bg-emerald-500"
                   disabled={isSaving}
                 >
                   {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
@@ -372,7 +367,6 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                     onChange={(event) =>
                       expenseForm.setValue("date", new Date(event.target.value))
                     }
-                    className="border-border bg-muted/60 text-foreground"
                     disabled={isSaving}
                   />
                 </div>
@@ -380,7 +374,6 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                   <Label className="text-foreground">Keterangan</Label>
                   <Input
                     {...expenseForm.register("description")}
-                    className="border-border bg-muted/60 text-foreground"
                     disabled={isSaving}
                   />
                 </div>
@@ -393,7 +386,7 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                     href={transaction.expense.receiptUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-sm text-blue-400 hover:text-blue-300"
+                    className="text-sm text-primary hover:text-primary/80"
                   >
                     Lihat nota saat ini
                   </a>
@@ -454,7 +447,6 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                       </Label>
                       <Input
                         {...expenseForm.register(`items.${index}.description`)}
-                        className="border-border bg-muted/60 text-foreground"
                         disabled={isSaving}
                       />
                     </div>
@@ -467,7 +459,6 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                         {...expenseForm.register(`items.${index}.quantity`, {
                           valueAsNumber: true,
                         })}
-                        className="border-border bg-muted/60 text-foreground"
                         disabled={isSaving}
                       />
                     </div>
@@ -486,10 +477,10 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                             }
                             disabled={isSaving}
                           >
-                            <SelectTrigger className="border-border bg-muted/60 text-foreground">
+                            <SelectTrigger>
                               <SelectValue placeholder="Pilih armada (opsional)" />
                             </SelectTrigger>
-                            <SelectContent className="border-border bg-card">
+                            <SelectContent>
                               <SelectItem value="none">Tanpa armada</SelectItem>
                               {cars.length === 0 && (
                                 <SelectItem value="no-car" disabled>
@@ -525,7 +516,6 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                               }
                               name={field.name}
                               onBlur={field.onBlur}
-                              className="border-border bg-muted/60 text-foreground"
                               disabled={isSaving}
                             />
                           )}
@@ -537,7 +527,7 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                           variant="ghost"
                           size="icon"
                           onClick={() => remove(index)}
-                          className="text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                           disabled={isSaving}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -559,7 +549,6 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                 <Label className="text-foreground">Catatan</Label>
                 <Textarea
                   {...expenseForm.register("notes")}
-                  className="border-border bg-muted/60 text-foreground"
                   disabled={isSaving}
                 />
               </div>
@@ -574,7 +563,7 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
                 </Button>
                 <Button
                   type="submit"
-                  className="bg-red-600 hover:bg-red-500"
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                   disabled={isSaving}
                 >
                   {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
@@ -605,7 +594,7 @@ export function TransactionActions({ transaction, cars }: TransactionActionsProp
             </Button>
             <Button
               type="button"
-              className="bg-red-600 hover:bg-red-500"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={handleDelete}
               disabled={isDeleting}
             >

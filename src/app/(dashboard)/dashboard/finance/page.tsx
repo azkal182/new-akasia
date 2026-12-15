@@ -1,28 +1,36 @@
-import Link from "next/link";
+import Link from 'next/link';
 import {
   ArrowUpRight,
   ArrowDownRight,
   FileText,
   Download,
   Upload,
-} from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { formatRupiah, formatDate } from "@/lib/utils";
+  Wallet,
+} from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
+import { formatRupiah, formatDate } from '@/lib/utils';
 import {
   getTransactions,
   getBalance,
   getHijriMonthlyStats,
   getTransactionsByHijriMonth,
-} from "@/features/finance/actions";
-import { getCars } from "@/features/cars/actions";
-import { getCurrentHijriDate } from "@/features/fuel/actions";
-import { TransactionType } from "@/generated/prisma/enums";
-import { TransactionActions } from "@/features/finance/components/transaction-actions";
-import { auth } from "@/lib/auth";
-import { can, type UserRole } from "@/lib/permissions";
+} from '@/features/finance/actions';
+import { getCars } from '@/features/cars/actions';
+import { getCurrentHijriDate } from '@/features/fuel/actions';
+import { TransactionType } from '@/generated/prisma/enums';
+import { TransactionActions } from '@/features/finance/components/transaction-actions';
+import { auth } from '@/lib/auth';
+import { can, type UserRole } from '@/lib/permissions';
 
 type CarOption = {
   id: string;
@@ -48,7 +56,9 @@ export default async function FinancePage() {
   ] = await Promise.all([
     getTransactions({ limit: 20 }),
     showSummary ? getBalance() : Promise.resolve(0),
-    showSummary ? getHijriMonthlyStats(hijri.hijriYear, hijri.hijriMonth) : Promise.resolve({ totalIncome: 0, totalExpense: 0, net: 0 }),
+    showSummary
+      ? getHijriMonthlyStats(hijri.hijriYear, hijri.hijriMonth)
+      : Promise.resolve({ totalIncome: 0, totalExpense: 0, net: 0 }),
     showSummary
       ? getTransactionsByHijriMonth(hijri.hijriYear, hijri.hijriMonth)
       : Promise.resolve({ stats: { previousMonthBalance: 0 } }),
@@ -64,105 +74,97 @@ export default async function FinancePage() {
   }));
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-foreground">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
             Keuangan
           </h1>
           <p className="text-sm text-muted-foreground">
-            Kelola pemasukan dan pengeluaran
+            Kelola pemasukan dan pengeluaran operasional
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           {showReports && (
-            <Link href="/dashboard/finance/report">
-              <Button
-                variant="outline"
-                size="sm"
-                className="border-border hover:bg-muted"
-              >
-                <FileText className="mr-1.5 h-4 w-4" />
-                <span className="hidden sm:inline">Laporan</span>
-              </Button>
-            </Link>
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/dashboard/finance/report">
+                <FileText className="size-4" />
+                Laporan
+              </Link>
+            </Button>
           )}
-          <Link href="/dashboard/finance/income">
-            <Button size="sm" className="bg-emerald-600 hover:bg-emerald-500">
-              <Download className="mr-1.5 h-4 w-4" />
-              <span className="hidden sm:inline">Pemasukan</span>
-            </Button>
-          </Link>
-          <Link href="/dashboard/finance/expense">
-            <Button
-              variant="outline"
-              size="sm"
-              className="border-border hover:bg-muted"
-            >
-              <Upload className="mr-1.5 h-4 w-4" />
-              <span className="hidden sm:inline">Pengeluaran</span>
-            </Button>
-          </Link>
+          <Button size="sm" asChild>
+            <Link href="/dashboard/finance/income">
+              <Download className="size-4" />
+              Pemasukan
+            </Link>
+          </Button>
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/dashboard/finance/expense">
+              <Upload className="size-4" />
+              Pengeluaran
+            </Link>
+          </Button>
         </div>
       </div>
 
       {/* Stats Cards — hanya ADMIN */}
       {showSummary && (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-5">
-          <Card className="border-amber-500/30 bg-amber-500/5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <Card className="border-amber-500/40 bg-amber-500/10">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-amber-400">
+              <CardTitle className="text-sm font-medium text-amber-600 dark:text-amber-400">
                 Saldo Bulan Lalu
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-xl font-bold text-amber-300">
+              <div className="truncate text-xl font-bold text-amber-600 dark:text-amber-400">
                 {formatRupiah(hijriMonthlyReport.stats.previousMonthBalance)}
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-border bg-card/60">
+          <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 Saldo Saat Ini
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-xl font-bold text-foreground">
+              <div className="truncate text-xl font-bold text-foreground">
                 {formatRupiah(balance)}
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-border bg-card/60">
+          <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 Pemasukan Bulan Ini
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-xl font-bold text-emerald-500">
+              <div className="truncate text-xl font-bold text-emerald-600 dark:text-emerald-400">
                 {formatRupiah(monthlyStats.totalIncome)}
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-border bg-card/60">
+          <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 Pengeluaran Bulan Ini
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-xl font-bold text-red-400">
+              <div className="truncate text-xl font-bold text-destructive">
                 {formatRupiah(monthlyStats.totalExpense)}
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-border bg-card/60">
+          <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
                 Net Bulan Ini
@@ -170,8 +172,10 @@ export default async function FinancePage() {
             </CardHeader>
             <CardContent>
               <div
-                className={`text-xl font-bold ${
-                  monthlyStats.net >= 0 ? "text-emerald-500" : "text-red-400"
+                className={`truncate text-xl font-bold ${
+                  monthlyStats.net >= 0
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-destructive'
                 }`}
               >
                 {formatRupiah(monthlyStats.net)}
@@ -182,9 +186,9 @@ export default async function FinancePage() {
       )}
 
       {/* Transactions List */}
-      <Card className="border-border bg-card/60">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-foreground">Transaksi Terakhir</CardTitle>
+          <CardTitle>Transaksi Terakhir</CardTitle>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="recent" className="w-full">
@@ -232,68 +236,78 @@ function TransactionList({
 }) {
   if (transactions.length === 0) {
     return (
-      <p className="text-center text-muted-foreground py-8">{emptyLabel}</p>
+      <Empty className="border-0 py-8">
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <Wallet />
+          </EmptyMedia>
+          <EmptyTitle className="text-base">{emptyLabel}</EmptyTitle>
+          <EmptyDescription>
+            Catat pemasukan atau pengeluaran untuk melihat riwayat transaksi.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
   return (
-    <div className="space-y-4 sm:space-y-3">
+    <div className="space-y-3">
       {transactions.map((trx) => (
         <div
           key={trx.id}
           className="flex flex-col gap-3 rounded-lg bg-muted/60 p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:p-4"
         >
-          <div className="flex items-start gap-3 sm:items-center">
+          <div className="flex min-w-0 items-start gap-3 sm:items-center">
             <div
-              className={`flex h-10 w-10 items-center justify-center rounded-full ${
-                trx.type === "INCOME"
-                  ? "bg-emerald-500/20 text-emerald-500"
-                  : "bg-red-500/20 text-red-400"
+              className={`flex size-10 shrink-0 items-center justify-center rounded-full ${
+                trx.type === 'INCOME'
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-destructive/10 text-destructive'
               }`}
             >
-              {trx.type === "INCOME" ? (
-                <ArrowUpRight className="h-5 w-5" />
+              {trx.type === 'INCOME' ? (
+                <ArrowUpRight className="size-5" />
               ) : (
-                <ArrowDownRight className="h-5 w-5" />
+                <ArrowDownRight className="size-5" />
               )}
             </div>
-            <div>
-              <p className="font-medium text-foreground">
+            <div className="min-w-0">
+              <p className="truncate font-medium text-foreground">
                 {trx.description ||
-                  `service atau beli sparepart ${
-                    trx.expense?.items[0].car?.name ?? ""
-                  }`}
+                  `Service / sparepart ${trx.expense?.items[0]?.car?.name ?? ''}`}
               </p>
               <p className="text-sm text-muted-foreground">
                 {formatDate(trx.date)} • {trx.user?.name}
               </p>
             </div>
           </div>
-          <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-start">
+          <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
             <div className="text-left sm:text-right">
               <p
                 className={`font-semibold ${
-                  trx.type === "INCOME" ? "text-emerald-500" : "text-red-400"
+                  trx.type === 'INCOME'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-destructive'
                 }`}
               >
-                {trx.type === "INCOME" ? "+" : "-"}
+                {trx.type === 'INCOME' ? '+' : '-'}
                 {formatRupiah(trx.amount)}
               </p>
               <Badge
                 variant="outline"
                 className={`text-xs ${
-                  trx.type === "INCOME"
-                    ? "border-emerald-500/50 text-emerald-400"
-                    : trx.type === "FUEL_PURCHASE"
-                    ? "border-amber-500/50 text-amber-400"
-                    : "border-red-500/50 text-red-400"
+                  trx.type === 'INCOME'
+                    ? 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+                    : trx.type === 'FUEL_PURCHASE'
+                      ? 'border-amber-500/40 text-amber-600 dark:text-amber-400'
+                      : 'border-destructive/40 text-destructive'
                 }`}
               >
-                {trx.type === "INCOME"
-                  ? "Pemasukan"
-                  : trx.type === "FUEL_PURCHASE"
-                  ? "BBM"
-                  : "Pengeluaran"}
+                {trx.type === 'INCOME'
+                  ? 'Pemasukan'
+                  : trx.type === 'FUEL_PURCHASE'
+                    ? 'BBM'
+                    : 'Pengeluaran'}
               </Badge>
             </div>
             <TransactionActions transaction={trx} cars={cars} />

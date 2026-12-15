@@ -152,18 +152,18 @@ export function sessionBadgeClass(status: string | null) {
   }
 
   if (status === 'COMPLETED') {
-    return 'border-emerald-500/50 text-emerald-400';
+    return 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400';
   }
 
   if (status === 'COMPLETED_WITH_ISSUE') {
-    return 'border-amber-500/50 text-amber-400';
+    return 'border-amber-500/40 text-amber-600 dark:text-amber-400';
   }
 
   if (status === 'NOT_EXECUTED') {
-    return 'border-red-500/50 text-red-400';
+    return 'border-destructive/40 text-destructive';
   }
 
-  return 'border-blue-500/50 text-blue-400';
+  return 'border-primary/40 text-primary';
 }
 
 export function formatSessionStatus(status: string | null) {

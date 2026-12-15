@@ -1,10 +1,12 @@
 import Link from 'next/link';
-import { Plus, FileCheck, Clock, XCircle, CheckCircle } from 'lucide-react';
+import { Plus, Clock, XCircle, CheckCircle } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { formatRupiah, formatDate } from '@/lib/utils';
 import { getPengajuans } from '@/features/pengajuan/actions';
+import {
+  PengajuanTable,
+  type PengajuanRow,
+} from '@/features/pengajuan/components/pengajuan-table';
 
 export default async function PengajuanPage() {
   const pengajuans = await getPengajuans();
@@ -13,121 +15,87 @@ export default async function PengajuanPage() {
   const approvedCount = pengajuans.filter((p) => p.status === 'APPROVED').length;
   const rejectedCount = pengajuans.filter((p) => p.status === 'REJECTED').length;
 
+  const rows: PengajuanRow[] = pengajuans.map((p) => ({
+    id: p.id,
+    code: `Pengajuan #${p.id.slice(-6).toUpperCase()}`,
+    createdAt: p.createdAt,
+    itemCount: p.items.length,
+    totalEstimation: p.items.reduce((sum, item) => sum + item.estimation, 0),
+    status: p.status,
+  }));
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Pengajuan</h1>
-          <p className="text-muted-foreground">Kelola pengajuan pembelian dan perbaikan</p>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Pengajuan
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Kelola pengajuan pembelian dan perbaikan armada
+          </p>
         </div>
-        <Link href="/dashboard/pengajuan/new">
-          <Button className="bg-blue-600 hover:bg-blue-500">
-            <Plus className="mr-2 h-4 w-4" />
+        <Button size="sm" asChild>
+          <Link href="/dashboard/pengajuan/new">
+            <Plus className="size-4" />
             Buat Pengajuan
-          </Button>
-        </Link>
+          </Link>
+        </Button>
       </div>
 
       {/* Stats */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card className="border-border bg-card/60">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Clock className="h-4 w-4 text-amber-500" />
+              <Clock className="size-4 text-amber-600 dark:text-amber-400" />
               Menunggu Persetujuan
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-amber-500">{pendingCount}</div>
+            <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+              {pendingCount}
+            </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <CheckCircle className="h-4 w-4 text-emerald-500" />
+              <CheckCircle className="size-4 text-emerald-600 dark:text-emerald-400" />
               Disetujui
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-emerald-500">{approvedCount}</div>
+            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+              {approvedCount}
+            </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <XCircle className="h-4 w-4 text-red-400" />
+              <XCircle className="size-4 text-destructive" />
               Ditolak
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-400">{rejectedCount}</div>
+            <div className="text-2xl font-bold text-destructive">
+              {rejectedCount}
+            </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Pengajuan List */}
-      <Card className="border-border bg-card/60">
+      {/* Pengajuan Table */}
+      <Card>
         <CardHeader>
-          <CardTitle className="text-foreground">Daftar Pengajuan</CardTitle>
+          <CardTitle>Daftar Pengajuan</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-3">
-            {pengajuans.length === 0 ? (
-              <p className="text-center text-muted-foreground py-8">
-                Belum ada pengajuan
-              </p>
-            ) : (
-              pengajuans.map((p) => {
-                const totalEstimation = p.items.reduce((sum, item) => sum + item.estimation, 0);
-                return (
-                  <div
-                    key={p.id}
-                    className="flex items-center justify-between rounded-lg bg-muted/60 p-4"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className={`flex h-10 w-10 items-center justify-center rounded-full ${
-                        p.status === 'APPROVED'
-                          ? 'bg-emerald-500/20 text-emerald-500'
-                          : p.status === 'REJECTED'
-                            ? 'bg-red-500/20 text-red-400'
-                            : 'bg-amber-500/20 text-amber-400'
-                      }`}>
-                        <FileCheck className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-foreground">
-                          Pengajuan #{p.id.slice(-6).toUpperCase()}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                          {formatDate(p.createdAt)} • {p.items.length} item
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-semibold text-foreground">
-                        {formatRupiah(totalEstimation)}
-                      </p>
-                      <Badge
-                        variant="outline"
-                        className={
-                          p.status === 'APPROVED'
-                            ? 'border-emerald-500/50 text-emerald-400'
-                            : p.status === 'REJECTED'
-                              ? 'border-red-500/50 text-red-400'
-                              : 'border-amber-500/50 text-amber-400'
-                        }
-                      >
-                        {p.status === 'APPROVED' ? 'Disetujui' : p.status === 'REJECTED' ? 'Ditolak' : 'Pending'}
-                      </Badge>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
+          <PengajuanTable data={rows} />
         </CardContent>
       </Card>
     </div>

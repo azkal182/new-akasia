@@ -132,7 +132,6 @@ export function ReceiptForm({ taskId, isLocked }: ReceiptFormProps) {
           <Label className="text-foreground">Toko</Label>
           <Input
             {...form.register('vendor')}
-            className="border-border bg-muted/60 text-foreground"
             disabled={isLocked}
           />
         </div>
@@ -140,7 +139,6 @@ export function ReceiptForm({ taskId, isLocked }: ReceiptFormProps) {
           <Label className="text-foreground">No Nota</Label>
           <Input
             {...form.register('receiptNo')}
-            className="border-border bg-muted/60 text-foreground"
             disabled={isLocked}
           />
         </div>
@@ -154,7 +152,6 @@ export function ReceiptForm({ taskId, isLocked }: ReceiptFormProps) {
             onChange={(event) =>
               form.setValue('receiptDate', event.target.value ? new Date(event.target.value) : undefined)
             }
-            className="border-border bg-muted/60 text-foreground"
             disabled={isLocked}
           />
         </div>
@@ -162,7 +159,6 @@ export function ReceiptForm({ taskId, isLocked }: ReceiptFormProps) {
           <Label className="text-foreground">Catatan</Label>
           <Textarea
             {...form.register('notes')}
-            className="border-border bg-muted/60 text-foreground"
             disabled={isLocked}
           />
         </div>
@@ -213,7 +209,6 @@ export function ReceiptForm({ taskId, isLocked }: ReceiptFormProps) {
               <Label className="text-xs text-muted-foreground">Deskripsi</Label>
               <Input
                 {...form.register(`items.${index}.description`)}
-                className="border-border bg-muted/60 text-foreground"
                 disabled={isLocked}
               />
             </div>
@@ -222,7 +217,6 @@ export function ReceiptForm({ taskId, isLocked }: ReceiptFormProps) {
               <Input
                 type="number"
                 {...form.register(`items.${index}.quantity`, { valueAsNumber: true })}
-                className="border-border bg-muted/60 text-foreground"
                 disabled={isLocked}
               />
             </div>
@@ -238,7 +232,6 @@ export function ReceiptForm({ taskId, isLocked }: ReceiptFormProps) {
                       onValueChange={(values) => field.onChange(values.floatValue ?? 0)}
                       name={field.name}
                       onBlur={field.onBlur}
-                      className="border-border bg-muted/60 text-foreground"
                       disabled={isLocked}
                     />
                   )}
@@ -250,7 +243,7 @@ export function ReceiptForm({ taskId, isLocked }: ReceiptFormProps) {
                   variant="ghost"
                   size="icon"
                   onClick={() => remove(index)}
-                  className="text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                   disabled={isLocked}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -266,7 +259,7 @@ export function ReceiptForm({ taskId, isLocked }: ReceiptFormProps) {
         <p className="text-lg font-semibold text-foreground">{formatRupiah(totalAmount)}</p>
       </div>
 
-      <Button type="submit" disabled={isSubmitting || isLocked} className="bg-blue-600 hover:bg-blue-500">
+      <Button type="submit" disabled={isSubmitting || isLocked}>
         {isSubmitting ? 'Menyimpan...' : 'Simpan Nota'}
       </Button>
     </form>

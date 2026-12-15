@@ -77,7 +77,7 @@ export default function IncomePage() {
       </div>
 
       {/* Form */}
-      <Card className="max-w-xl border-border bg-card/60">
+      <Card className="max-w-xl ">
         <CardHeader>
           <CardTitle className="text-foreground">Detail Pemasukan</CardTitle>
           <CardDescription className="text-muted-foreground">
@@ -99,7 +99,6 @@ export default function IncomePage() {
                         value={field.value instanceof Date ? field.value.toISOString().split('T')[0] : ''}
                         onChange={(e) => field.onChange(new Date(e.target.value))}
                         disabled={isLoading}
-                        className="border-border bg-muted/60 text-foreground"
                       />
                     </FormControl>
                     <FormMessage />
@@ -118,7 +117,6 @@ export default function IncomePage() {
                         {...field}
                         placeholder="Contoh: Yayasan, Donasi, dll"
                         disabled={isLoading}
-                        className="border-border bg-muted/60 text-foreground"
                       />
                     </FormControl>
                     <FormMessage />
@@ -140,7 +138,6 @@ export default function IncomePage() {
                         onBlur={field.onBlur}
                         placeholder="0"
                         disabled={isLoading}
-                        className="border-border bg-muted/60 text-foreground"
                       />
                     </FormControl>
                     <FormMessage />
@@ -159,7 +156,6 @@ export default function IncomePage() {
                         {...field}
                         placeholder="Catatan tambahan"
                         disabled={isLoading}
-                        className="border-border bg-muted/60 text-foreground"
                       />
                     </FormControl>
                     <FormMessage />
@@ -171,7 +167,7 @@ export default function IncomePage() {
                 <Button
                   type="submit"
                   disabled={isLoading}
-                  className="flex-1 bg-emerald-600 hover:bg-emerald-500"
+                  className="flex-1 "
                 >
                   {isLoading ? (
                     <>

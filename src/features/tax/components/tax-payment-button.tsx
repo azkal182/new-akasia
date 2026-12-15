@@ -65,13 +65,12 @@ export function TaxPaymentButton({ taxId, taxType, carLabel, dueDate }: TaxPayme
     <>
       <Button
         size="sm"
-        className="bg-emerald-600 hover:bg-emerald-500"
         onClick={() => setOpen(true)}
       >
         Bayar
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="border-border bg-card">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle className="text-foreground">Pembayaran Pajak</DialogTitle>
           </DialogHeader>
@@ -84,7 +83,6 @@ export function TaxPaymentButton({ taxId, taxType, carLabel, dueDate }: TaxPayme
               <NominalInput
                 value={amount ?? ''}
                 onValueChange={(values) => setAmount(values.floatValue ?? null)}
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
             <div className="space-y-2">
@@ -93,7 +91,6 @@ export function TaxPaymentButton({ taxId, taxType, carLabel, dueDate }: TaxPayme
                 value={notes}
                 onChange={(event) => setNotes(event.target.value)}
                 placeholder="Nomor kwitansi, lokasi pembayaran, dll"
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
 
@@ -104,7 +101,7 @@ export function TaxPaymentButton({ taxId, taxType, carLabel, dueDate }: TaxPayme
                   id="generateNextTax"
                   checked={generateNextTax}
                   onChange={(e) => setGenerateNextTax(e.target.checked)}
-                  className="rounded border-border text-emerald-600 focus:ring-emerald-500"
+                  className="rounded border-border text-emerald-600 "
                 />
                 <Label htmlFor="generateNextTax" className="text-foreground font-medium">
                   {taxType === 'FIVE_YEAR' 
@@ -147,7 +144,6 @@ export function TaxPaymentButton({ taxId, taxType, carLabel, dueDate }: TaxPayme
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting}
-              className="bg-emerald-600 hover:bg-emerald-500"
             >
               {isSubmitting ? 'Menyimpan...' : 'Simpan Pembayaran'}
             </Button>

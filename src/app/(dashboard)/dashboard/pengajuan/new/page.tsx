@@ -89,7 +89,7 @@ export default function NewPengajuanPage() {
       </div>
 
       {/* Form */}
-      <Card className="border-border bg-card/60">
+      <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
             <FileCheck className="h-5 w-5" />
@@ -124,7 +124,7 @@ export default function NewPengajuanPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => remove(index)}
-                        className="text-red-400 hover:text-red-300"
+                        className="text-destructive hover:text-destructive"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -136,16 +136,15 @@ export default function NewPengajuanPage() {
                       <Input
                         {...form.register(`items.${index}.requirement`)}
                         placeholder="Ganti oli, servis, dll"
-                        className="border-border bg-muted/60 text-foreground"
                       />
                     </div>
                     <div className="space-y-2">
                       <Label className="text-foreground">Kendaraan</Label>
                       <Select onValueChange={(v) => form.setValue(`items.${index}.carId`, v)}>
-                        <SelectTrigger className="border-border bg-muted/60 text-foreground">
+                        <SelectTrigger>
                           <SelectValue placeholder="Pilih" />
                         </SelectTrigger>
-                        <SelectContent className="border-border bg-card">
+                        <SelectContent>
                           {cars.map((car) => (
                             <SelectItem key={car.id} value={car.id}>
                               {car.name}
@@ -166,7 +165,6 @@ export default function NewPengajuanPage() {
                             name={field.name}
                             onBlur={field.onBlur}
                             placeholder="0"
-                            className="border-border bg-muted/60 text-foreground"
                           />
                         )}
                       />
@@ -190,7 +188,6 @@ export default function NewPengajuanPage() {
                 id="notes"
                 {...form.register('notes')}
                 placeholder="Tambahkan catatan..."
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
 
@@ -198,7 +195,6 @@ export default function NewPengajuanPage() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-blue-600 hover:bg-blue-500"
               >
                 {isSubmitting ? 'Menyimpan...' : 'Ajukan'}
               </Button>

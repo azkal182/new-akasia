@@ -161,7 +161,7 @@ export default function FuelReportPage() {
   if (status === 'loading' || (status === 'authenticated' && session?.user?.role !== 'ADMIN')) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-blue-500" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-border border-t-primary" />
       </div>
     );
   }
@@ -191,7 +191,7 @@ export default function FuelReportPage() {
         <Button
           onClick={handleDownloadPDF}
           disabled={generating}
-          className="bg-blue-600 hover:bg-blue-500 disabled:opacity-50"
+          className="disabled:opacity-50"
         >
           {generating ? (
             <>
@@ -208,7 +208,7 @@ export default function FuelReportPage() {
       </div>
 
       {/* Filter */}
-      <Card className="border-border bg-card/60">
+      <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-sm text-muted-foreground">
             <Filter className="h-4 w-4" />
@@ -226,7 +226,7 @@ export default function FuelReportPage() {
                 <SelectTrigger className="w-24 border-border bg-muted/60 text-foreground">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="border-border bg-card">
+                <SelectContent>
                   {years.map((y) => (
                     <SelectItem key={y} value={y.toString()}>
                       {y}
@@ -244,7 +244,7 @@ export default function FuelReportPage() {
                 <SelectTrigger className="w-40 border-border bg-muted/60 text-foreground">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="border-border bg-card">
+                <SelectContent>
                   {hijriMonths.map((m) => (
                     <SelectItem key={m.value} value={m.value.toString()}>
                       {m.label}
@@ -259,7 +259,7 @@ export default function FuelReportPage() {
                 <SelectTrigger className="w-48 border-border bg-muted/60 text-foreground">
                   <SelectValue placeholder="Semua kendaraan" />
                 </SelectTrigger>
-                <SelectContent className="border-border bg-card">
+                <SelectContent>
                   <SelectItem value="all">Semua kendaraan</SelectItem>
                   {cars.map((car) => (
                     <SelectItem key={car.id} value={car.id}>
@@ -275,19 +275,19 @@ export default function FuelReportPage() {
 
       {/* Stats Summary */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5">
-        <Card className="border-amber-500/30 bg-amber-500/5">
+        <Card className="border-amber-500/40 bg-amber-500/10">
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs sm:text-sm font-medium text-amber-400">
+            <CardTitle className="text-xs sm:text-sm font-medium text-amber-600 dark:text-amber-400">
               Saldo Bulan Lalu
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-lg sm:text-xl font-bold text-amber-300">
+            <div className="text-lg sm:text-xl font-bold text-amber-600 dark:text-amber-400">
               {formatRupiah(stats.previousMonthBalance)}
             </div>
           </CardContent>
         </Card>
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
               Saldo Awal
@@ -299,38 +299,38 @@ export default function FuelReportPage() {
             </div>
           </CardContent>
         </Card>
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
               Total Pemasukan
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-lg sm:text-xl font-bold text-emerald-500">
+            <div className="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">
               {formatRupiah(stats.totalIncome)}
             </div>
           </CardContent>
         </Card>
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-xs sm:text-sm font-medium text-muted-foreground">
               Total Pengeluaran
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-lg sm:text-xl font-bold text-red-400">
+            <div className="text-lg sm:text-xl font-bold text-destructive">
               {formatRupiah(stats.totalAmount)}
             </div>
           </CardContent>
         </Card>
-        <Card className="border-blue-500/30 bg-blue-500/5">
+        <Card className="border-primary/40 bg-primary/5">
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs sm:text-sm font-medium text-blue-400">
+            <CardTitle className="text-xs sm:text-sm font-medium text-primary">
               Saldo Akhir
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-lg sm:text-xl font-bold text-blue-300">
+            <div className="text-lg sm:text-xl font-bold text-primary">
               {formatRupiah(stats.closingBalance)}
             </div>
           </CardContent>
@@ -339,7 +339,7 @@ export default function FuelReportPage() {
 
       {/* Fuel by Car Summary */}
       {fuelByCar.length > 0 && selectedCarId === "all" && (
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-foreground">
               <Car className="h-5 w-5" />
@@ -360,7 +360,7 @@ export default function FuelReportPage() {
                     </p>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-red-400">
+                    <p className="font-bold text-destructive">
                       {formatRupiah(item.amount)}
                     </p>
                   </div>
@@ -372,7 +372,7 @@ export default function FuelReportPage() {
       )}
 
       {/* Fuel transactions table */}
-      <Card className="border-border bg-card/60">
+      <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
             <FileText className="h-5 w-5" />
@@ -382,7 +382,7 @@ export default function FuelReportPage() {
         <CardContent>
           {loading ? (
             <div className="flex h-32 items-center justify-center">
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-blue-500" />
+              <div className="h-6 w-6 animate-spin rounded-full border-2 border-border border-t-primary" />
             </div>
           ) : purchases.length === 0 && incomeTransactions.length === 0 ? (
             <p className="text-center text-muted-foreground py-8">
@@ -448,7 +448,7 @@ export default function FuelReportPage() {
                         </TableCell>
                         <TableCell>
                           <span
-                            className={`inline-flex items-center gap-1 ${item.kind === "income" ? "text-emerald-500" : "text-amber-400"}`}
+                            className={`inline-flex items-center gap-1 ${item.kind === "income" ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400"}`}
                           >
                             {item.kind === "income" ? (
                               <ArrowUpRight className="h-4 w-4" />
@@ -491,7 +491,7 @@ export default function FuelReportPage() {
                             : item.transaction.income?.notes) || "-"}
                         </TableCell>
                         <TableCell
-                          className={`text-right font-medium ${item.kind === "income" ? "text-emerald-500" : "text-red-400"}`}
+                          className={`text-right font-medium ${item.kind === "income" ? "text-emerald-600 dark:text-emerald-400" : "text-destructive"}`}
                         >
                           {item.kind === "income" ? "+" : "-"}
                           {formatRupiah(

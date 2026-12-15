@@ -84,7 +84,7 @@ export default function NewUserPage() {
       </div>
 
       {/* Form */}
-      <Card className="border-border bg-card/60 max-w-xl">
+      <Card className="max-w-xl">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
             <User className="h-5 w-5" />
@@ -101,10 +101,9 @@ export default function NewUserPage() {
                 id="name"
                 {...form.register('name')}
                 placeholder="John Doe"
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.name && (
-                <p className="text-sm text-red-400">{form.formState.errors.name.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.name.message}</p>
               )}
             </div>
 
@@ -116,10 +115,9 @@ export default function NewUserPage() {
                 id="username"
                 {...form.register('username')}
                 placeholder="johndoe"
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.username && (
-                <p className="text-sm text-red-400">{form.formState.errors.username.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.username.message}</p>
               )}
             </div>
 
@@ -132,20 +130,19 @@ export default function NewUserPage() {
                 type="email"
                 {...form.register('email')}
                 placeholder="john@example.com"
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.email && (
-                <p className="text-sm text-red-400">{form.formState.errors.email.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.email.message}</p>
               )}
             </div>
 
             <div className="space-y-2">
               <Label className="text-foreground">Role</Label>
               <Select defaultValue="USER" onValueChange={(v) => form.setValue('role', v as 'USER' | 'ADMIN' | 'DRIVER')}>
-                <SelectTrigger className="border-border bg-muted/60 text-foreground">
+                <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="border-border bg-card">
+                <SelectContent>
                   <SelectItem value="USER">User</SelectItem>
                   <SelectItem value="DRIVER">Driver</SelectItem>
                   <SelectItem value="ADMIN">Admin</SelectItem>
@@ -162,10 +159,9 @@ export default function NewUserPage() {
                 type="password"
                 {...form.register('password')}
                 placeholder="••••••••"
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.password && (
-                <p className="text-sm text-red-400">{form.formState.errors.password.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.password.message}</p>
               )}
             </div>
 
@@ -178,10 +174,9 @@ export default function NewUserPage() {
                 type="password"
                 {...form.register('confirmPassword')}
                 placeholder="••••••••"
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.confirmPassword && (
-                <p className="text-sm text-red-400">{form.formState.errors.confirmPassword.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.confirmPassword.message}</p>
               )}
             </div>
 
@@ -189,7 +184,6 @@ export default function NewUserPage() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-blue-600 hover:bg-blue-500"
               >
                 {isSubmitting ? 'Menyimpan...' : 'Simpan'}
               </Button>

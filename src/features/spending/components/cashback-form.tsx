@@ -77,7 +77,6 @@ export function CashbackForm({ receiptId, isLocked }: CashbackFormProps) {
                 onValueChange={(values) => field.onChange(values.floatValue ?? 0)}
                 name={field.name}
                 onBlur={field.onBlur}
-                className="border-border bg-muted/60 text-foreground"
                 disabled={isLocked}
               />
             )}
@@ -98,7 +97,6 @@ export function CashbackForm({ receiptId, isLocked }: CashbackFormProps) {
                 event.target.value ? new Date(event.target.value) : undefined
               )
             }
-            className="border-border bg-muted/60 text-foreground"
             disabled={isLocked}
           />
         </div>
@@ -108,7 +106,6 @@ export function CashbackForm({ receiptId, isLocked }: CashbackFormProps) {
           <Label className="text-foreground">Toko</Label>
           <Input
             {...form.register("vendor")}
-            className="border-border bg-muted/60 text-foreground"
             disabled={isLocked}
           />
         </div>
@@ -116,7 +113,6 @@ export function CashbackForm({ receiptId, isLocked }: CashbackFormProps) {
           <Label className="text-foreground">Catatan</Label>
           <Textarea
             {...form.register("notes")}
-            className="border-border bg-muted/60 text-foreground"
             disabled={isLocked}
           />
         </div>
@@ -124,7 +120,6 @@ export function CashbackForm({ receiptId, isLocked }: CashbackFormProps) {
       <Button
         type="submit"
         disabled={isSubmitting || isLocked}
-        className="bg-emerald-600 hover:bg-emerald-500"
       >
         {isSubmitting ? "Menyimpan..." : "Tambah Cashback"}
       </Button>

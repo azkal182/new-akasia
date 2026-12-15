@@ -237,7 +237,7 @@ export default function ExpensePage() {
       </div>
 
       {/* Form */}
-      <Card className="max-w-2xl border-border bg-card/60">
+      <Card className="max-w-2xl ">
         <CardHeader>
           <CardTitle className="text-foreground">Detail Pengeluaran</CardTitle>
           <CardDescription className="text-muted-foreground">
@@ -266,7 +266,6 @@ export default function ExpensePage() {
                             field.onChange(new Date(e.target.value))
                           }
                           disabled={isLoading}
-                          className="border-border bg-muted/60 text-foreground"
                         />
                       </FormControl>
                       <FormMessage />
@@ -287,7 +286,6 @@ export default function ExpensePage() {
                           {...field}
                           placeholder="Contoh: Pembelian Sparepart"
                           disabled={isLoading}
-                          className="border-border bg-muted/60 text-foreground"
                         />
                       </FormControl>
                       <FormMessage />
@@ -349,11 +347,11 @@ export default function ExpensePage() {
                   </p>
                 </div>
 
-                <div className="rounded-lg border border-border bg-muted/30 p-4">
-                  <div className="grid gap-3 md:grid-cols-7">
-                    <div className="space-y-2 md:col-span-2">
+                <div className="space-y-4 rounded-lg border bg-muted/30 p-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
                       <FormLabel className="text-sm text-muted-foreground">
-                        Deskripsi
+                        Deskripsi *
                       </FormLabel>
                       <Input
                         ref={itemDescriptionRef}
@@ -364,33 +362,12 @@ export default function ExpensePage() {
                             description: event.target.value,
                           }))
                         }
-                        placeholder="Nama item"
+                        placeholder="Nama item / sparepart"
                         disabled={isLoading}
-                        className="border-border bg-muted/60 text-foreground"
                       />
                     </div>
 
                     <div className="space-y-2">
-                      <FormLabel className="text-sm text-muted-foreground">
-                        Qty
-                      </FormLabel>
-                      <Input
-                        type="number"
-                        min={1}
-                        step={1}
-                        value={itemDraft.quantity}
-                        onChange={(event) =>
-                          setItemDraft((current) => ({
-                            ...current,
-                            quantity: Number(event.target.value),
-                          }))
-                        }
-                        disabled={isLoading}
-                        className="border-border bg-muted/60 text-foreground"
-                      />
-                    </div>
-
-                    <div className="space-y-2 md:col-span-2">
                       <FormLabel className="text-sm text-muted-foreground">
                         Armada *
                       </FormLabel>
@@ -404,10 +381,10 @@ export default function ExpensePage() {
                         }
                         disabled={isLoading}
                       >
-                        <SelectTrigger className="border-border bg-muted/60 text-foreground">
+                        <SelectTrigger className="w-full">
                           <SelectValue placeholder="Pilih armada" />
                         </SelectTrigger>
-                        <SelectContent className="border-border bg-card">
+                        <SelectContent>
                           <SelectItem value="none">Pilih armada</SelectItem>
                           {cars.length === 0 && (
                             <SelectItem value="no-car" disabled>
@@ -425,34 +402,53 @@ export default function ExpensePage() {
                         </SelectContent>
                       </Select>
                     </div>
+                  </div>
 
-                    <div className="space-y-2 md:col-span-2">
+                  <div className="grid gap-4 sm:grid-cols-[120px_1fr_auto] sm:items-end">
+                    <div className="space-y-2">
                       <FormLabel className="text-sm text-muted-foreground">
-                        Harga
+                        Qty *
                       </FormLabel>
-                      <div className="flex gap-2">
-                        <NominalInput
-                          value={itemDraft.unitPrice}
-                          onValueChange={(values) =>
-                            setItemDraft((current) => ({
-                              ...current,
-                              unitPrice: values.floatValue ?? 0,
-                            }))
-                          }
-                          disabled={isLoading}
-                          className="border-border bg-muted/60 text-foreground"
-                        />
-                        <Button
-                          type="button"
-                          onClick={handleAddItem}
-                          disabled={isLoading}
-                          className="shrink-0"
-                        >
-                          <Plus className="mr-2 h-4 w-4" />
-                          Tambah
-                        </Button>
-                      </div>
+                      <Input
+                        type="number"
+                        min={1}
+                        step={1}
+                        value={itemDraft.quantity}
+                        onChange={(event) =>
+                          setItemDraft((current) => ({
+                            ...current,
+                            quantity: Number(event.target.value),
+                          }))
+                        }
+                        disabled={isLoading}
+                      />
                     </div>
+
+                    <div className="space-y-2">
+                      <FormLabel className="text-sm text-muted-foreground">
+                        Harga Satuan *
+                      </FormLabel>
+                      <NominalInput
+                        value={itemDraft.unitPrice}
+                        onValueChange={(values) =>
+                          setItemDraft((current) => ({
+                            ...current,
+                            unitPrice: values.floatValue ?? 0,
+                          }))
+                        }
+                        disabled={isLoading}
+                      />
+                    </div>
+
+                    <Button
+                      type="button"
+                      onClick={handleAddItem}
+                      disabled={isLoading}
+                      className="w-full sm:w-auto"
+                    >
+                      <Plus className="size-4" />
+                      Tambah Item
+                    </Button>
                   </div>
                 </div>
 
@@ -493,7 +489,7 @@ export default function ExpensePage() {
                           </div>
 
                           <div className="flex items-center justify-between gap-3 md:justify-end">
-                            <span className="font-semibold text-red-400">
+                            <span className="font-semibold text-destructive">
                               {formatRupiah(subtotal)}
                             </span>
                             <Button
@@ -502,7 +498,7 @@ export default function ExpensePage() {
                               size="icon"
                               onClick={() => remove(index)}
                               disabled={isLoading}
-                              className="text-red-400 hover:bg-red-500/10 hover:text-red-300"
+                              className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
@@ -525,7 +521,7 @@ export default function ExpensePage() {
               {/* Total */}
               <div className="flex items-center justify-between rounded-lg bg-muted/60 p-4">
                 <span className="font-medium text-foreground">Total</span>
-                <span className="text-xl font-bold text-red-400">
+                <span className="text-xl font-bold text-destructive">
                   {formatRupiah(totalAmount)}
                 </span>
               </div>
@@ -543,7 +539,6 @@ export default function ExpensePage() {
                         {...field}
                         placeholder="Catatan tambahan"
                         disabled={isLoading}
-                        className="border-border bg-muted/60 text-foreground"
                       />
                     </FormControl>
                     <FormMessage />
@@ -554,28 +549,27 @@ export default function ExpensePage() {
               <div className="flex gap-3 pt-4">
                 <Button
                   type="submit"
+                  variant="destructive"
                   disabled={isLoading}
-                  className="flex-1 bg-red-600 hover:bg-red-500"
+                  className="flex-1"
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      <Loader2 className="size-4 animate-spin" />
                       Menyimpan...
                     </>
                   ) : (
                     "Simpan Pengeluaran"
                   )}
                 </Button>
-                <Link href="/dashboard/finance">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={isLoading}
-                    className="border-border"
-                  >
-                    Batal
-                  </Button>
-                </Link>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={isLoading}
+                  asChild
+                >
+                  <Link href="/dashboard/finance">Batal</Link>
+                </Button>
               </div>
             </form>
           </Form>

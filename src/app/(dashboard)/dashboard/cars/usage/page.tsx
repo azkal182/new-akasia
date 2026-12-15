@@ -114,7 +114,7 @@ export default function UsageRecordsPage() {
   if (loading) {
     return (
       <div className="flex h-64 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-blue-500" />
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-primary" />
       </div>
     );
   }
@@ -127,7 +127,7 @@ export default function UsageRecordsPage() {
           <h1 className="text-2xl font-bold text-foreground">Penggunaan Armada</h1>
           <p className="text-muted-foreground">Kelola penggunaan kendaraan</p>
         </div>
-        <Button className="bg-blue-600 hover:bg-blue-500" onClick={() => setShowStartDialog(true)}>
+        <Button onClick={() => setShowStartDialog(true)}>
           <Play className="mr-2 h-4 w-4" />
           Mulai Penggunaan
         </Button>
@@ -135,9 +135,9 @@ export default function UsageRecordsPage() {
 
       {/* Active Usage */}
       {activeRecords.length > 0 && (
-        <Card className="border-amber-500/30 bg-amber-500/5">
+        <Card className="border-amber-500/40 bg-amber-500/10">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-amber-400">
+            <CardTitle className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
               <Clock className="h-5 w-5" />
               Sedang Digunakan ({activeRecords.length})
             </CardTitle>
@@ -150,7 +150,7 @@ export default function UsageRecordsPage() {
                   className="flex items-center justify-between rounded-lg bg-muted/60 p-4"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20 text-amber-400">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">
                       <Car className="h-5 w-5" />
                     </div>
                     <div>
@@ -166,7 +166,7 @@ export default function UsageRecordsPage() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="border-amber-500/50 text-amber-400 hover:bg-amber-500/10"
+                    className="border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10"
                     onClick={() => {
                       setSelectedRecord(record);
                       setShowEndDialog(true);
@@ -183,7 +183,7 @@ export default function UsageRecordsPage() {
       )}
 
       {/* History */}
-      <Card className="border-border bg-card/60">
+      <Card>
         <CardHeader>
           <CardTitle className="text-foreground">Riwayat Penggunaan</CardTitle>
         </CardHeader>
@@ -217,7 +217,7 @@ export default function UsageRecordsPage() {
                       <p className="text-sm text-muted-foreground">
                         {formatDate(record.startTime)}
                       </p>
-                      <Badge variant="outline" className="border-emerald-500/50 text-emerald-400">
+                      <Badge variant="outline" className="border-emerald-500/40 text-emerald-600 dark:text-emerald-400">
                         Selesai
                       </Badge>
                     </div>
@@ -230,7 +230,7 @@ export default function UsageRecordsPage() {
 
       {/* Start Usage Dialog */}
       <Dialog open={showStartDialog} onOpenChange={setShowStartDialog}>
-        <DialogContent className="border-border bg-card">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle className="text-foreground">Mulai Penggunaan Kendaraan</DialogTitle>
           </DialogHeader>
@@ -238,10 +238,10 @@ export default function UsageRecordsPage() {
             <div className="space-y-2">
               <Label className="text-foreground">Kendaraan</Label>
               <Select value={selectedCarId} onValueChange={setSelectedCarId}>
-                <SelectTrigger className="border-border bg-muted/60 text-foreground">
+                <SelectTrigger>
                   <SelectValue placeholder="Pilih kendaraan" />
                 </SelectTrigger>
-                <SelectContent className="border-border bg-card">
+                <SelectContent>
                   {cars.map((car) => (
                     <SelectItem key={car.id} value={car.id}>
                       {car.name} - {car.licensePlate}
@@ -256,7 +256,6 @@ export default function UsageRecordsPage() {
                 value={purpose}
                 onChange={(e) => setPurpose(e.target.value)}
                 placeholder="Antar jemput, dinas, dll"
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
             <div className="space-y-2">
@@ -265,7 +264,6 @@ export default function UsageRecordsPage() {
                 value={destination}
                 onChange={(e) => setDestination(e.target.value)}
                 placeholder="Jakarta, Bandung, dll"
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
           </div>
@@ -273,7 +271,7 @@ export default function UsageRecordsPage() {
             <Button variant="outline" onClick={() => setShowStartDialog(false)} className="border-border">
               Batal
             </Button>
-            <Button onClick={handleStartUsage} disabled={isSubmitting} className="bg-blue-600 hover:bg-blue-500">
+            <Button onClick={handleStartUsage} disabled={isSubmitting}>
               {isSubmitting ? 'Menyimpan...' : 'Mulai'}
             </Button>
           </DialogFooter>
@@ -282,7 +280,7 @@ export default function UsageRecordsPage() {
 
       {/* End Usage Dialog */}
       <Dialog open={showEndDialog} onOpenChange={setShowEndDialog}>
-        <DialogContent className="border-border bg-card">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle className="text-foreground">Selesaikan Penggunaan</DialogTitle>
           </DialogHeader>
@@ -303,7 +301,7 @@ export default function UsageRecordsPage() {
             <Button variant="outline" onClick={() => setShowEndDialog(false)} className="border-border">
               Batal
             </Button>
-            <Button onClick={handleEndUsage} disabled={isSubmitting} className="bg-emerald-600 hover:bg-emerald-500">
+            <Button onClick={handleEndUsage} disabled={isSubmitting}>
               {isSubmitting ? 'Menyimpan...' : 'Selesai'}
             </Button>
           </DialogFooter>

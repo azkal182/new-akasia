@@ -67,7 +67,7 @@ export default function TokenGenerator({ perizinanId }: TokenGeneratorProps) {
   }
 
   return (
-    <Card className="border-border bg-card/60">
+    <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-foreground">
           <Link2 className="h-5 w-5" />
@@ -91,7 +91,7 @@ export default function TokenGenerator({ perizinanId }: TokenGeneratorProps) {
                 onClick={() => copyToClipboard(formLink, 'form')}
                 className="border-border"
               >
-                {copied === 'form' ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+                {copied === 'form' ? <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-4 w-4" />}
               </Button>
               <Button
                 size="icon"
@@ -132,7 +132,7 @@ export default function TokenGenerator({ perizinanId }: TokenGeneratorProps) {
                   onClick={() => copyToClipboard(approvalLink, 'approval')}
                   className="border-border"
                 >
-                  {copied === 'approval' ? <Check className="h-4 w-4 text-emerald-500" /> : <Copy className="h-4 w-4" />}
+                  {copied === 'approval' ? <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-4 w-4" />}
                 </Button>
                 <Button
                   size="icon"

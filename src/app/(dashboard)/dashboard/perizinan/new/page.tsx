@@ -94,7 +94,7 @@ export default function NewPerizinanPage() {
       </div>
 
       {/* Form */}
-      <Card className="border-border bg-card/60">
+      <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
             <Shield className="h-5 w-5" />
@@ -112,20 +112,19 @@ export default function NewPerizinanPage() {
                   id="name"
                   {...form.register('name')}
                   placeholder="Nama lengkap"
-                  className="border-border bg-muted/60 text-foreground"
                 />
                 {form.formState.errors.name && (
-                  <p className="text-sm text-red-400">{form.formState.errors.name.message}</p>
+                  <p className="text-sm text-destructive">{form.formState.errors.name.message}</p>
                 )}
               </div>
 
               <div className="space-y-2">
                 <Label className="text-foreground">Kendaraan</Label>
                 <Select onValueChange={(v) => form.setValue('carId', v)}>
-                  <SelectTrigger className="border-border bg-muted/60 text-foreground">
+                  <SelectTrigger>
                     <SelectValue placeholder="Pilih kendaraan" />
                   </SelectTrigger>
-                  <SelectContent className="border-border bg-card">
+                  <SelectContent>
                     {cars.map((car) => (
                       <SelectItem key={car.id} value={car.id}>
                         {car.name} - {car.licensePlate}
@@ -134,7 +133,7 @@ export default function NewPerizinanPage() {
                   </SelectContent>
                 </Select>
                 {form.formState.errors.carId && (
-                  <p className="text-sm text-red-400">{form.formState.errors.carId.message}</p>
+                  <p className="text-sm text-destructive">{form.formState.errors.carId.message}</p>
                 )}
               </div>
 
@@ -146,10 +145,9 @@ export default function NewPerizinanPage() {
                   id="purpose"
                   {...form.register('purpose')}
                   placeholder="Antar jemput, dinas, dll"
-                  className="border-border bg-muted/60 text-foreground"
                 />
                 {form.formState.errors.purpose && (
-                  <p className="text-sm text-red-400">{form.formState.errors.purpose.message}</p>
+                  <p className="text-sm text-destructive">{form.formState.errors.purpose.message}</p>
                 )}
               </div>
 
@@ -161,10 +159,9 @@ export default function NewPerizinanPage() {
                   id="destination"
                   {...form.register('destination')}
                   placeholder="Jakarta, Bandung, dll"
-                  className="border-border bg-muted/60 text-foreground"
                 />
                 {form.formState.errors.destination && (
-                  <p className="text-sm text-red-400">{form.formState.errors.destination.message}</p>
+                  <p className="text-sm text-destructive">{form.formState.errors.destination.message}</p>
                 )}
               </div>
 
@@ -176,10 +173,9 @@ export default function NewPerizinanPage() {
                   id="date"
                   type="date"
                   {...form.register('date')}
-                  className="border-border bg-muted/60 text-foreground"
                 />
                 {form.formState.errors.date && (
-                  <p className="text-sm text-red-400">{form.formState.errors.date.message}</p>
+                  <p className="text-sm text-destructive">{form.formState.errors.date.message}</p>
                 )}
               </div>
 
@@ -192,10 +188,9 @@ export default function NewPerizinanPage() {
                   type="number"
                   {...form.register('numberOfPassengers', { valueAsNumber: true })}
                   placeholder="1"
-                  className="border-border bg-muted/60 text-foreground"
                 />
                 {form.formState.errors.numberOfPassengers && (
-                  <p className="text-sm text-red-400">{form.formState.errors.numberOfPassengers.message}</p>
+                  <p className="text-sm text-destructive">{form.formState.errors.numberOfPassengers.message}</p>
                 )}
               </div>
 
@@ -213,12 +208,11 @@ export default function NewPerizinanPage() {
                       name={field.name}
                       onBlur={field.onBlur}
                       placeholder="0"
-                      className="border-border bg-muted/60 text-foreground"
                     />
                   )}
                 />
                 {form.formState.errors.estimation && (
-                  <p className="text-sm text-red-400">{form.formState.errors.estimation.message}</p>
+                  <p className="text-sm text-destructive">{form.formState.errors.estimation.message}</p>
                 )}
                 {estimation > 0 && (
                   <p className="text-sm text-muted-foreground">{formatRupiah(estimation)}</p>
@@ -234,7 +228,6 @@ export default function NewPerizinanPage() {
                 id="description"
                 {...form.register('description')}
                 placeholder="Tambahkan keterangan..."
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
 
@@ -242,7 +235,6 @@ export default function NewPerizinanPage() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-blue-600 hover:bg-blue-500"
               >
                 {isSubmitting ? 'Menyimpan...' : 'Ajukan Perizinan'}
               </Button>

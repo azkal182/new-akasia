@@ -64,10 +64,10 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
                 variant="outline"
                 className={
                   car.status === 'AVAILABLE'
-                    ? 'border-emerald-500/50 text-emerald-400'
+                    ? 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
                     : car.status === 'IN_USE'
-                      ? 'border-amber-500/50 text-amber-400'
-                      : 'border-red-500/50 text-red-400'
+                      ? 'border-amber-500/40 text-amber-600 dark:text-amber-400'
+                      : 'border-destructive/40 text-destructive'
                 }
               >
                 {car.status === 'AVAILABLE'
@@ -93,7 +93,7 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <Fuel className="h-4 w-4" />
@@ -101,14 +101,14 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-xl font-bold text-amber-400">
+            <div className="text-xl font-bold text-amber-600 dark:text-amber-400">
               {formatRupiah(totalFuelCost)}
             </div>
             <p className="text-xs text-muted-foreground">{totalFuelPurchases} transaksi</p>
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <Car className="h-4 w-4" />
@@ -116,7 +116,7 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-xl font-bold text-blue-400">
+            <div className="text-xl font-bold text-primary">
               {totalUsages}x
             </div>
             <p className="text-xs text-muted-foreground">
@@ -125,7 +125,7 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <FileText className="h-4 w-4" />
@@ -144,7 +144,7 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
           </CardContent>
         </Card>
 
-        <Card className="border-border bg-card/60">
+        <Card>
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <Calendar className="h-4 w-4" />
@@ -161,18 +161,18 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
 
       {/* Current Usage Alert */}
       {ongoingUsage && (
-        <Card className="border-amber-500/30 bg-amber-500/10">
+        <Card className="border-amber-500/40 bg-amber-500/10">
           <CardContent className="flex items-center gap-4 p-4">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20">
-              <Car className="h-5 w-5 text-amber-400" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/10">
+              <Car className="h-5 w-5 text-amber-600 dark:text-amber-400" />
             </div>
             <div className="flex-1">
-              <p className="font-medium text-amber-300">Sedang Digunakan</p>
-              <p className="text-sm text-amber-400/70">
+              <p className="font-medium text-amber-600 dark:text-amber-400">Sedang Digunakan</p>
+              <p className="text-sm text-amber-600/80 dark:text-amber-400/80">
                 {ongoingUsage.user?.name} • {ongoingUsage.purpose} ke {ongoingUsage.destination}
               </p>
             </div>
-            <p className="text-sm text-amber-400">
+            <p className="text-sm text-amber-600 dark:text-amber-400">
               Sejak {formatDate(ongoingUsage.startTime)}
             </p>
           </CardContent>
@@ -198,12 +198,12 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
 
         {/* Fuel Tab */}
         <TabsContent value="fuel" className="mt-4">
-          <Card className="border-border bg-card/60">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center justify-between text-foreground">
                 <span>Riwayat Pembelian BBM</span>
                 <Link href="/dashboard/fuel/purchase">
-                  <Button size="sm" className="bg-amber-600 hover:bg-amber-500">
+                  <Button size="sm">
                     Isi BBM
                   </Button>
                 </Link>
@@ -236,8 +236,8 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
                             variant="outline"
                             className={
                               fp.fuelType === 'SOLAR'
-                                ? 'border-green-500/50 text-green-400'
-                                : 'border-amber-500/50 text-amber-400'
+                                ? 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+                                : 'border-amber-500/40 text-amber-600 dark:text-amber-400'
                             }
                           >
                             {fp.fuelType}
@@ -246,7 +246,7 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
                         <TableCell className="text-muted-foreground">
                           {fp.notes || '-'}
                         </TableCell>
-                        <TableCell className="text-right font-medium text-amber-400">
+                        <TableCell className="text-right font-medium text-amber-600 dark:text-amber-400">
                           {formatRupiah(fp.totalAmount)}
                         </TableCell>
                         <TableCell className="text-right">
@@ -255,7 +255,7 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
                               href={normalizeStorageUrl(fp.receiptUrl) ?? fp.receiptUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="text-xs text-blue-400 hover:text-blue-300"
+                              className="text-xs text-primary hover:text-primary/80"
                             >
                               Lihat
                             </a>
@@ -274,12 +274,12 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
 
         {/* Tax Tab */}
         <TabsContent value="tax" className="mt-4">
-          <Card className="border-border bg-card/60">
+          <Card>
             <CardHeader>
               <CardTitle className="flex items-center justify-between text-foreground">
                 <span>Pajak Kendaraan</span>
                 <Link href="/dashboard/tax/new">
-                  <Button size="sm" className="bg-blue-600 hover:bg-blue-500">
+                  <Button size="sm">
                     Tambah Pajak
                   </Button>
                 </Link>
@@ -297,15 +297,15 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
                       key={tax.id}
                       className={`flex items-center justify-between rounded-lg p-4 ${
                         tax.isPaid
-                          ? 'bg-emerald-500/10 border border-emerald-500/30'
-                          : 'bg-red-500/10 border border-red-500/30'
+                          ? 'bg-emerald-500/10 border border-emerald-500/40'
+                          : 'bg-destructive/10 border border-destructive/40'
                       }`}
                     >
                       <div className="flex items-center gap-3">
                         {tax.isPaid ? (
-                          <CheckCircle2 className="h-5 w-5 text-emerald-400" />
+                          <CheckCircle2 className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                         ) : (
-                          <AlertCircle className="h-5 w-5 text-red-400" />
+                          <AlertCircle className="h-5 w-5 text-destructive" />
                         )}
                         <div>
                           <p className="font-medium text-foreground">
@@ -320,8 +320,8 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
                         variant="outline"
                         className={
                           tax.isPaid
-                            ? 'border-emerald-500/50 text-emerald-400'
-                            : 'border-red-500/50 text-red-400'
+                            ? 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
+                            : 'border-destructive/40 text-destructive'
                         }
                       >
                         {tax.isPaid ? 'Lunas' : 'Belum Bayar'}
@@ -336,7 +336,7 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
 
         {/* Usage Tab */}
         <TabsContent value="usage" className="mt-4">
-          <Card className="border-border bg-card/60">
+          <Card>
             <CardHeader>
               <CardTitle className="text-foreground">Riwayat Penggunaan</CardTitle>
             </CardHeader>
@@ -362,8 +362,8 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
                             variant="outline"
                             className={
                               usage.status === 'ONGOING'
-                                ? 'border-amber-500/50 text-amber-400'
-                                : 'border-emerald-500/50 text-emerald-400'
+                                ? 'border-amber-500/40 text-amber-600 dark:text-amber-400'
+                                : 'border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
                             }
                           >
                             {usage.status === 'ONGOING' ? 'Sedang Digunakan' : 'Selesai'}

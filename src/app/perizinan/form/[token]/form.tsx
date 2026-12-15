@@ -78,9 +78,9 @@ export default function PublicPerizinanForm({ token, cars }: PublicPerizinanForm
 
   if (isSuccess) {
     return (
-      <Card className="border-emerald-500/30 bg-emerald-500/10">
+      <Card className="border-emerald-500/40 bg-emerald-500/10">
         <CardContent className="py-12 text-center">
-          <CheckCircle2 className="h-16 w-16 text-emerald-400 mx-auto mb-4" />
+          <CheckCircle2 className="h-16 w-16 text-emerald-600 dark:text-emerald-400 mx-auto mb-4" />
           <h2 className="text-xl font-bold text-foreground mb-2">Pengajuan Berhasil!</h2>
           <p className="text-foreground">
             Permohonan izin Anda telah dikirim dan menunggu persetujuan.
@@ -91,7 +91,7 @@ export default function PublicPerizinanForm({ token, cars }: PublicPerizinanForm
   }
 
   return (
-    <Card className="border-border bg-card/60">
+    <Card>
       <CardHeader>
         <CardTitle className="text-foreground">Data Permohonan</CardTitle>
       </CardHeader>
@@ -102,20 +102,19 @@ export default function PublicPerizinanForm({ token, cars }: PublicPerizinanForm
             <Input
               {...form.register('name')}
               placeholder="Nama lengkap"
-              className="border-border bg-muted/60 text-foreground"
             />
             {form.formState.errors.name && (
-              <p className="text-sm text-red-400">{form.formState.errors.name.message}</p>
+              <p className="text-sm text-destructive">{form.formState.errors.name.message}</p>
             )}
           </div>
 
           <div className="space-y-2">
             <Label className="text-foreground">Kendaraan</Label>
             <Select onValueChange={(v) => form.setValue('carId', v)}>
-              <SelectTrigger className="border-border bg-muted/60 text-foreground">
+              <SelectTrigger>
                 <SelectValue placeholder="Pilih kendaraan" />
               </SelectTrigger>
-              <SelectContent className="border-border bg-card">
+              <SelectContent>
                 {cars.map((car) => (
                   <SelectItem key={car.id} value={car.id}>
                     {car.name} - {car.licensePlate}
@@ -124,7 +123,7 @@ export default function PublicPerizinanForm({ token, cars }: PublicPerizinanForm
               </SelectContent>
             </Select>
             {form.formState.errors.carId && (
-              <p className="text-sm text-red-400">{form.formState.errors.carId.message}</p>
+              <p className="text-sm text-destructive">{form.formState.errors.carId.message}</p>
             )}
           </div>
 
@@ -134,10 +133,9 @@ export default function PublicPerizinanForm({ token, cars }: PublicPerizinanForm
               <Input
                 {...form.register('purpose')}
                 placeholder="Tujuan penggunaan"
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.purpose && (
-                <p className="text-sm text-red-400">{form.formState.errors.purpose.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.purpose.message}</p>
               )}
             </div>
 
@@ -146,10 +144,9 @@ export default function PublicPerizinanForm({ token, cars }: PublicPerizinanForm
               <Input
                 {...form.register('destination')}
                 placeholder="Tempat tujuan"
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.destination && (
-                <p className="text-sm text-red-400">{form.formState.errors.destination.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.destination.message}</p>
               )}
             </div>
           </div>
@@ -160,10 +157,9 @@ export default function PublicPerizinanForm({ token, cars }: PublicPerizinanForm
               <Input
                 type="date"
                 {...form.register('date')}
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.date && (
-                <p className="text-sm text-red-400">{form.formState.errors.date.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.date.message}</p>
               )}
             </div>
 
@@ -173,7 +169,6 @@ export default function PublicPerizinanForm({ token, cars }: PublicPerizinanForm
                 type="number"
                 min="1"
                 {...form.register('numberOfPassengers')}
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
 
@@ -183,7 +178,6 @@ export default function PublicPerizinanForm({ token, cars }: PublicPerizinanForm
                 type="number"
                 min="1"
                 {...form.register('estimation')}
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
           </div>
@@ -193,14 +187,13 @@ export default function PublicPerizinanForm({ token, cars }: PublicPerizinanForm
             <Textarea
               {...form.register('description')}
               placeholder="Tambahkan keterangan..."
-              className="border-border bg-muted/60 text-foreground"
             />
           </div>
 
           <Button
             type="submit"
             disabled={isSubmitting}
-            className="w-full bg-blue-600 hover:bg-blue-500"
+            className="w-full "
           >
             {isSubmitting ? 'Mengirim...' : 'Kirim Permohonan'}
           </Button>

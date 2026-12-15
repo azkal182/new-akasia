@@ -18,7 +18,7 @@ import { purchaseFuel } from '@/features/fuel/actions';
 import { getCars } from '@/features/cars/actions';
 import { formatRupiah } from '@/lib/utils';
 import { NominalInput } from '@/components/inputs/nominal-input';
-import { QRCodeDisplay } from '@/components/ui/qrcode-display';
+import { QRCodeDisplay } from '@/components/qrcode-display';
 
 const fuelSchema = z.object({
   carId: z.string().uuid('Pilih kendaraan'),
@@ -107,7 +107,7 @@ export default function FuelPurchasePage() {
       </div>
 
       {/* Form */}
-      <Card className="border-border bg-card/60 max-w-xl">
+      <Card className="max-w-xl">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-foreground">
             <Fuel className="h-5 w-5" />
@@ -123,10 +123,10 @@ export default function FuelPurchasePage() {
                 const car = cars.find((c) => c.id === v);
                 setSelectedCar(car || null);
               }}>
-                <SelectTrigger className="border-border bg-muted/60 text-foreground">
+                <SelectTrigger>
                   <SelectValue placeholder="Pilih kendaraan" />
                 </SelectTrigger>
-                <SelectContent className="border-border bg-card">
+                <SelectContent>
                   {cars.map((car) => (
                     <SelectItem key={car.id} value={car.id}>
                       {car.name} - {car.licensePlate}
@@ -135,7 +135,7 @@ export default function FuelPurchasePage() {
                 </SelectContent>
               </Select>
               {form.formState.errors.carId && (
-                <p className="text-sm text-red-400">{form.formState.errors.carId.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.carId.message}</p>
               )}
             </div>
 
@@ -156,10 +156,9 @@ export default function FuelPurchasePage() {
                 id="date"
                 type="date"
                 {...form.register('date')}
-                className="border-border bg-muted/60 text-foreground"
               />
               {form.formState.errors.date && (
-                <p className="text-sm text-red-400">{form.formState.errors.date.message}</p>
+                <p className="text-sm text-destructive">{form.formState.errors.date.message}</p>
               )}
             </div>
 
@@ -178,12 +177,11 @@ export default function FuelPurchasePage() {
                       name={field.name}
                       onBlur={field.onBlur}
                       placeholder="0"
-                      className="border-border bg-muted/60 text-foreground"
                     />
                   )}
                 />
                 {form.formState.errors.totalAmount && (
-                  <p className="text-sm text-red-400">{form.formState.errors.totalAmount.message}</p>
+                  <p className="text-sm text-destructive">{form.formState.errors.totalAmount.message}</p>
                 )}
               </div>
             </div>
@@ -191,7 +189,7 @@ export default function FuelPurchasePage() {
             <div className="rounded-lg bg-muted/60 p-4">
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Total</span>
-                <span className="text-xl font-bold text-amber-400">{formatRupiah(watchTotal || 0)}</span>
+                <span className="text-xl font-bold text-amber-600 dark:text-amber-400">{formatRupiah(watchTotal || 0)}</span>
               </div>
             </div>
 
@@ -243,7 +241,6 @@ export default function FuelPurchasePage() {
                 id="notes"
                 {...form.register('notes')}
                 placeholder="SPBU, jenis BBM, dll"
-                className="border-border bg-muted/60 text-foreground"
               />
             </div>
 
@@ -251,7 +248,6 @@ export default function FuelPurchasePage() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-amber-600 hover:bg-amber-500"
               >
                 {isSubmitting ? 'Menyimpan...' : 'Simpan'}
               </Button>

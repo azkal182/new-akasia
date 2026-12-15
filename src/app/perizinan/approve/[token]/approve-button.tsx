@@ -36,7 +36,7 @@ export default function ApproveButton({ token }: ApproveButtonProps) {
     <Button
       onClick={handleApprove}
       disabled={isSubmitting}
-      className="w-full bg-emerald-600 hover:bg-emerald-500 h-12 text-lg"
+      className="w-full h-12 text-lg"
     >
       {isSubmitting ? 'Memproses...' : 'Setujui Perizinan'}
     </Button>
