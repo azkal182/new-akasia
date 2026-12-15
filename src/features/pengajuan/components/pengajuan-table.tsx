@@ -25,20 +25,26 @@ const columns: ColumnDef<PengajuanRow>[] = [
   {
     accessorKey: 'createdAt',
     header: 'Tanggal',
-    cell: ({ row }) => formatDate(row.original.createdAt),
+    cell: ({ row }) => (
+      <span className="tabular-nums">{formatDate(row.original.createdAt)}</span>
+    ),
   },
   {
     accessorKey: 'itemCount',
-    header: 'Jumlah Item',
-    cell: ({ row }) => `${row.original.itemCount} item`,
+    header: () => <div className="text-right">Jumlah Item</div>,
+    cell: ({ row }) => (
+      <div className="text-right tabular-nums">
+        {row.original.itemCount} item
+      </div>
+    ),
   },
   {
     accessorKey: 'totalEstimation',
-    header: 'Total Estimasi',
+    header: () => <div className="text-right">Total Estimasi</div>,
     cell: ({ row }) => (
-      <span className="font-semibold text-foreground">
+      <div className="text-right font-semibold tabular-nums text-foreground">
         {formatRupiah(row.original.totalEstimation)}
-      </span>
+      </div>
     ),
   },
   {
@@ -62,7 +68,7 @@ const columns: ColumnDef<PengajuanRow>[] = [
             ? 'Disetujui'
             : status === 'REJECTED'
               ? 'Ditolak'
-              : 'Pending'}
+              : 'Menunggu'}
         </Badge>
       );
     },
@@ -78,7 +84,7 @@ export function PengajuanTable({ data }: { data: PengajuanRow[] }) {
       filterColumn="status"
       filterLabel="Semua Status"
       filterOptions={[
-        { label: 'Pending', value: 'PENDING' },
+        { label: 'Menunggu', value: 'PENDING' },
         { label: 'Disetujui', value: 'APPROVED' },
         { label: 'Ditolak', value: 'REJECTED' },
       ]}

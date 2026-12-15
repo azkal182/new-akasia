@@ -37,7 +37,7 @@ export default async function UsersPage() {
         <Button size="sm" asChild>
           <Link href="/dashboard/users/new">
             <Plus className="size-4" />
-            Tambah User
+            Tambah Pengguna
           </Link>
         </Button>
       </div>

@@ -2,10 +2,18 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { CalendarCheck2, RefreshCw, Send } from 'lucide-react';
+import { AlertCircle, CalendarCheck2, RefreshCw, Send } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@/components/ui/empty';
 import {
   formatRequirementType,
   formatScheduleDate,
@@ -24,7 +32,9 @@ type FieldTodayResponse = {
 export default function ProgramKerjaTodayPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [payload, setPayload] = useState<FieldTodayResponse | unknown[] | null>(null);
+  const [payload, setPayload] = useState<FieldTodayResponse | unknown[] | null>(
+    null,
+  );
 
   const rawSchedules = useMemo(() => {
     if (Array.isArray(payload)) {
@@ -38,14 +48,6 @@ export default function ProgramKerjaTodayPage() {
     () => normalizeSchedules(rawSchedules),
     [rawSchedules],
   );
-
-  const integrationClientLabel = useMemo(() => {
-    if (!payload || Array.isArray(payload)) {
-      return '-';
-    }
-
-    return payload.integrationClient ?? '-';
-  }, [payload]);
 
   const completedCount = schedules.filter((schedule) =>
     ['COMPLETED', 'COMPLETED_WITH_ISSUE'].includes(schedule.sessionStatus ?? ''),
@@ -61,13 +63,19 @@ export default function ProgramKerjaTodayPage() {
       const body = await response.json();
 
       if (!response.ok) {
-        setError(typeof body?.error === 'string' ? body.error : 'Jadwal hari ini belum bisa dimuat');
+        setError(
+          typeof body?.error === 'string'
+            ? body.error
+            : 'Jadwal hari ini belum bisa dimuat',
+        );
         return;
       }
 
       setPayload(body as FieldTodayResponse | unknown[]);
     } catch {
-      setError('Koneksi bermasalah. Coba muat ulang jadwal beberapa saat lagi.');
+      setError(
+        'Koneksi bermasalah. Coba muat ulang jadwal beberapa saat lagi.',
+      );
     } finally {
       setLoading(false);
     }
@@ -81,57 +89,85 @@ export default function ProgramKerjaTodayPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Laporan Hari Ini</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Laporan Hari Ini
+          </h1>
           <p className="text-sm text-muted-foreground">
-            Lihat tugas lapangan hari ini dan kirim laporan setelah kegiatan selesai.
+            Lihat tugas lapangan hari ini dan kirim laporan setelah kegiatan
+            selesai.
           </p>
         </div>
-        <Button type="button" onClick={() => void loadToday()} disabled={loading} variant="outline">
-          <RefreshCw className="mr-2 h-4 w-4" />
+        <Button
+          type="button"
+          onClick={() => void loadToday()}
+          disabled={loading}
+          variant="outline"
+          size="sm"
+        >
+          <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
           {loading ? 'Memuat...' : 'Muat Ulang'}
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-muted-foreground">Sumber Data</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Total Kegiatan
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-lg font-semibold text-foreground">{integrationClientLabel}</p>
+            <p className="text-2xl font-bold tabular-nums text-foreground">
+              {schedules.length}
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-muted-foreground">Belum Dilaporkan</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Belum Dilaporkan
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-lg font-semibold text-foreground">{pendingCount}</p>
+            <p className="text-2xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
+              {pendingCount}
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-muted-foreground">Total Kegiatan</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">
+              Sudah Dilaporkan
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-lg font-semibold text-foreground">{schedules.length}</p>
+            <p className="text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
+              {completedCount}
+            </p>
           </CardContent>
         </Card>
       </div>
 
       {error ? (
-        <Card className="border-destructive/40 bg-destructive/10">
-          <CardContent className="pt-6 text-sm text-destructive">{error}</CardContent>
-        </Card>
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" />
+          <AlertTitle>Gagal Memuat Jadwal</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
 
       {!error && !loading && schedules.length === 0 ? (
-        <Card>
-          <CardContent className="flex min-h-40 flex-col items-center justify-center gap-2 pt-6 text-center">
-            <CalendarCheck2 className="h-6 w-6 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">Tidak ada kegiatan lapangan untuk hari ini.</p>
-          </CardContent>
-        </Card>
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <CalendarCheck2 />
+            </EmptyMedia>
+            <EmptyTitle>Tidak ada kegiatan hari ini</EmptyTitle>
+            <EmptyDescription>
+              Jadwal kegiatan lapangan untuk hari ini akan muncul di sini.
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : null}
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -139,54 +175,70 @@ export default function ProgramKerjaTodayPage() {
           <Card key={schedule.scheduleId}>
             <CardHeader className="space-y-2">
               <div className="flex items-start justify-between gap-3">
-                <CardTitle className="line-clamp-2 text-base text-foreground">{schedule.programName}</CardTitle>
-                <Badge variant="outline" className={sessionBadgeClass(schedule.sessionStatus)}>
+                <CardTitle className="line-clamp-2 text-base text-foreground">
+                  {schedule.programName}
+                </CardTitle>
+                <Badge
+                  variant="outline"
+                  className={`shrink-0 ${sessionBadgeClass(schedule.sessionStatus)}`}
+                >
                   {formatSessionStatus(schedule.sessionStatus)}
                 </Badge>
               </div>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-4">
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <p className="text-muted-foreground">Tanggal</p>
-                  <p className="font-medium text-foreground">{formatScheduleDate(schedule.date)}</p>
+                  <p className="text-xs text-muted-foreground">Tanggal</p>
+                  <p className="font-medium tabular-nums text-foreground">
+                    {formatScheduleDate(schedule.date)}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-muted-foreground">Jam</p>
-                  <p className="font-medium text-foreground">{schedule.scheduleTime ?? '-'}</p>
+                  <p className="text-xs text-muted-foreground">Jam</p>
+                  <p className="font-medium tabular-nums text-foreground">
+                    {schedule.scheduleTime ?? '-'}
+                  </p>
                 </div>
                 <div>
-                  <p className="text-muted-foreground">Bukti yang Diminta</p>
-                  <p className="font-medium text-foreground">{formatRequirementType(schedule.requirementType)}</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground">Jumlah Minimal Bukti</p>
+                  <p className="text-xs text-muted-foreground">
+                    Bukti yang Diminta
+                  </p>
                   <p className="font-medium text-foreground">
+                    {formatRequirementType(schedule.requirementType)}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">
+                    Jumlah Minimal Bukti
+                  </p>
+                  <p className="font-medium tabular-nums text-foreground">
                     {schedule.minUploads ? `${schedule.minUploads} file` : '-'}
                   </p>
                 </div>
               </div>
 
-              <Link href={`/dashboard/program-kerja/today/${encodeURIComponent(schedule.scheduleId)}`}>
-                <Button
-                  className={`w-full ${
-                    schedule.sessionStatus === 'COMPLETED'
-                      ? ''
-                      : schedule.sessionStatus === 'COMPLETED_WITH_ISSUE'
-                        ? ''
-                        : ''
-                  }`}
+              <Button
+                className="w-full"
+                variant={
+                  schedule.sessionStatus === 'COMPLETED' ? 'outline' : 'default'
+                }
+                asChild
+              >
+                <Link
+                  href={`/dashboard/program-kerja/today/${encodeURIComponent(schedule.scheduleId)}`}
                 >
-                  <Send className="mr-2 h-4 w-4" />
+                  <Send className="size-4" />
                   {schedule.sessionStatus === 'COMPLETED'
                     ? 'Laporan Selesai'
                     : schedule.sessionStatus === 'COMPLETED_WITH_ISSUE'
                       ? 'Selesai dengan Catatan'
-                      : schedule.sessionStatus && schedule.sessionStatus !== 'DRAFT'
+                      : schedule.sessionStatus &&
+                          schedule.sessionStatus !== 'DRAFT'
                         ? 'Lihat Status Laporan'
                         : 'Kirim Laporan'}
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </CardContent>
           </Card>
         ))}

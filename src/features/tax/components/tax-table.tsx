@@ -39,19 +39,24 @@ const columns: ColumnDef<TaxRow>[] = [
   {
     accessorKey: 'dueDate',
     header: 'Jatuh Tempo',
-    cell: ({ row }) => formatDate(row.original.dueDate),
+    cell: ({ row }) => (
+      <span className="tabular-nums">{formatDate(row.original.dueDate)}</span>
+    ),
   },
   {
     accessorKey: 'totalPaid',
-    header: 'Dibayar',
-    cell: ({ row }) =>
-      row.original.totalPaid > 0 ? (
-        <span className="font-medium text-emerald-600 dark:text-emerald-400">
-          {formatRupiah(row.original.totalPaid)}
-        </span>
-      ) : (
-        <span className="text-muted-foreground">-</span>
-      ),
+    header: () => <div className="text-right">Dibayar</div>,
+    cell: ({ row }) => (
+      <div className="text-right tabular-nums">
+        {row.original.totalPaid > 0 ? (
+          <span className="font-medium text-emerald-600 dark:text-emerald-400">
+            {formatRupiah(row.original.totalPaid)}
+          </span>
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        )}
+      </div>
+    ),
   },
   {
     accessorKey: 'statusKey',
@@ -74,7 +79,7 @@ const columns: ColumnDef<TaxRow>[] = [
             ? 'Lunas'
             : statusKey === 'OVERDUE'
               ? 'Terlambat'
-              : 'Pending'}
+              : 'Menunggu'}
         </Badge>
       );
     },
@@ -105,7 +110,7 @@ export function TaxTable({ data }: { data: TaxRow[] }) {
       filterColumn="statusKey"
       filterLabel="Semua Status"
       filterOptions={[
-        { label: 'Pending', value: 'PENDING' },
+        { label: 'Menunggu', value: 'PENDING' },
         { label: 'Terlambat', value: 'OVERDUE' },
         { label: 'Lunas', value: 'PAID' },
       ]}

@@ -111,30 +111,20 @@ export default async function FinancePage() {
 
       {/* Stats Cards — hanya ADMIN */}
       {showSummary && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          <Card className="border-amber-500/40 bg-amber-500/10">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Card className="border-primary/30 bg-primary/5">
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-amber-600 dark:text-amber-400">
-                Saldo Bulan Lalu
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="truncate text-xl font-bold text-amber-600 dark:text-amber-400">
-                {formatRupiah(hijriMonthlyReport.stats.previousMonthBalance)}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">
+              <CardTitle className="text-sm font-medium text-primary">
                 Saldo Saat Ini
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="truncate text-xl font-bold text-foreground">
+              <div className="truncate text-2xl font-bold tabular-nums text-foreground">
                 {formatRupiah(balance)}
               </div>
+              <p className="mt-1 text-xs tabular-nums text-muted-foreground">
+                Saldo bulan lalu: {formatRupiah(hijriMonthlyReport.stats.previousMonthBalance)}
+              </p>
             </CardContent>
           </Card>
 
@@ -145,9 +135,12 @@ export default async function FinancePage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="truncate text-xl font-bold text-emerald-600 dark:text-emerald-400">
+              <div className="truncate text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
                 {formatRupiah(monthlyStats.totalIncome)}
               </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Bulan Hijriah berjalan
+              </p>
             </CardContent>
           </Card>
 
@@ -158,28 +151,35 @@ export default async function FinancePage() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="truncate text-xl font-bold text-destructive">
+              <div className="truncate text-2xl font-bold tabular-nums text-destructive">
                 {formatRupiah(monthlyStats.totalExpense)}
               </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Bulan Hijriah berjalan
+              </p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Net Bulan Ini
+                Selisih Bulan Ini
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div
-                className={`truncate text-xl font-bold ${
+                className={`truncate text-2xl font-bold tabular-nums ${
                   monthlyStats.net >= 0
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-destructive'
                 }`}
               >
+                {monthlyStats.net >= 0 ? '+' : ''}
                 {formatRupiah(monthlyStats.net)}
               </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Pemasukan dikurangi pengeluaran
+              </p>
             </CardContent>
           </Card>
         </div>
@@ -284,7 +284,7 @@ function TransactionList({
           <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
             <div className="text-left sm:text-right">
               <p
-                className={`font-semibold ${
+                className={`font-semibold tabular-nums ${
                   trx.type === 'INCOME'
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-destructive'

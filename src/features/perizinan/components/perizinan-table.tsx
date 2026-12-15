@@ -43,7 +43,7 @@ const columns: ColumnDef<PerizinanRow>[] = [
     accessorKey: 'date',
     header: 'Tanggal & Estimasi',
     cell: ({ row }) => (
-      <div>
+      <div className="tabular-nums">
         <p>{formatDate(row.original.date)}</p>
         <p className="text-xs text-muted-foreground">
           Est. {row.original.estimation} hari
@@ -72,7 +72,7 @@ const columns: ColumnDef<PerizinanRow>[] = [
             ? 'Disetujui'
             : status === 'REJECTED'
               ? 'Ditolak'
-              : 'Pending'}
+              : 'Menunggu'}
         </Badge>
       );
     },
@@ -101,7 +101,7 @@ export function PerizinanTable({ data }: { data: PerizinanRow[] }) {
       filterColumn="status"
       filterLabel="Semua Status"
       filterOptions={[
-        { label: 'Pending', value: 'PENDING' },
+        { label: 'Menunggu', value: 'PENDING' },
         { label: 'Disetujui', value: 'APPROVED' },
         { label: 'Ditolak', value: 'REJECTED' },
       ]}

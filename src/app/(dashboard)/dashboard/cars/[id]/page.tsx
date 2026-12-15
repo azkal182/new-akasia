@@ -27,6 +27,7 @@ import {
 import { formatRupiah, formatDate } from '@/lib/utils';
 import { getCarById } from '@/features/cars/actions';
 import { normalizeStorageUrl } from '@/lib/normalize-storage-url';
+import { CopyButton } from '@/components/copy-button';
 
 interface CarDetailPageProps {
   params: Promise<{ id: string }>;
@@ -52,14 +53,16 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <Link href="/dashboard/cars">
-            <Button variant="ghost" size="icon" className="h-8 w-8">
-              <ArrowLeft className="h-4 w-4" />
-            </Button>
-          </Link>
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/dashboard/cars" aria-label="Kembali ke daftar armada">
+              <ArrowLeft className="size-5" />
+            </Link>
+          </Button>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-bold text-foreground">{car.name}</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground">
+                {car.name}
+              </h1>
               <Badge
                 variant="outline"
                 className={
@@ -74,22 +77,61 @@ export default async function CarDetailPage({ params }: CarDetailPageProps) {
                   ? 'Tersedia'
                   : car.status === 'IN_USE'
                     ? 'Digunakan'
-                    : 'Maintenance'}
+                    : 'Perawatan'}
               </Badge>
             </div>
-            <p className="text-sm text-muted-foreground">{car.licensePlate}</p>
-            <p className="text-xs text-muted-foreground">Nomor rangka: {car.chassisNumber ?? '-'}</p>
-            <p className="text-xs text-muted-foreground">Atas nama BPKB: {car.bpkbOwnerName ?? '-'}</p>
+            <p className="text-sm text-muted-foreground">
+              Informasi lengkap, riwayat penggunaan, BBM, dan pajak kendaraan
+            </p>
           </div>
         </div>
         <div className="flex gap-2">
-          <Link href={`/dashboard/cars/${id}/edit`}>
-            <Button variant="outline" size="sm" className="border-border hover:bg-muted">
-              Edit
-            </Button>
-          </Link>
+          <Button variant="outline" size="sm" asChild>
+            <Link href={`/dashboard/cars/${id}/edit`}>Edit Armada</Link>
+          </Button>
         </div>
       </div>
+
+      {/* Metadata Strip */}
+      <Card>
+        <CardContent className="grid gap-4 pt-6 sm:grid-cols-3">
+          <div className="flex items-center justify-between gap-2 rounded-lg bg-muted/50 px-3 py-2.5">
+            <div className="min-w-0">
+              <p className="text-xs text-muted-foreground">Plat Nomor</p>
+              <p className="truncate font-mono text-sm font-semibold text-foreground">
+                {car.licensePlate ?? '-'}
+              </p>
+            </div>
+            {car.licensePlate && (
+              <CopyButton value={car.licensePlate} label="Plat Nomor" />
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-2 rounded-lg bg-muted/50 px-3 py-2.5">
+            <div className="min-w-0">
+              <p className="text-xs text-muted-foreground">Nomor Rangka</p>
+              <p className="truncate font-mono text-sm font-semibold text-foreground">
+                {car.chassisNumber ?? '-'}
+              </p>
+            </div>
+            {car.chassisNumber && (
+              <CopyButton value={car.chassisNumber} label="Nomor Rangka" />
+            )}
+          </div>
+
+          <div className="flex items-center justify-between gap-2 rounded-lg bg-muted/50 px-3 py-2.5">
+            <div className="min-w-0">
+              <p className="text-xs text-muted-foreground">Atas Nama BPKB</p>
+              <p className="truncate text-sm font-semibold text-foreground">
+                {car.bpkbOwnerName ?? '-'}
+              </p>
+            </div>
+            {car.bpkbOwnerName && (
+              <CopyButton value={car.bpkbOwnerName} label="Nama BPKB" />
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">

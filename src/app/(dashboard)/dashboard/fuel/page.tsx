@@ -28,14 +28,15 @@ type FuelTransaction = Awaited<ReturnType<typeof getFuelTransactions>>[number];
 
 function FuelStatsSkeleton() {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-      {Array.from({ length: 5 }).map((_, i) => (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {Array.from({ length: 4 }).map((_, i) => (
         <Card key={i}>
           <CardHeader className="pb-2">
             <Skeleton className="h-4 w-28" />
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-2">
             <Skeleton className="h-7 w-32" />
+            <Skeleton className="h-3 w-40" />
           </CardContent>
         </Card>
       ))}
@@ -72,34 +73,24 @@ async function FuelStats() {
   const report = await getFuelMonthlyReport(hijri.hijriYear, hijri.hijriMonth);
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-      <Card className="border-amber-500/40 bg-amber-500/10">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Card className="border-primary/30 bg-primary/5">
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-amber-600 dark:text-amber-400">
-            Saldo Bulan Lalu
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="truncate text-xl font-bold text-amber-600 dark:text-amber-400">
-            {formatRupiah(report.previousMonthBalance)}
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-medium text-muted-foreground">
+          <CardTitle className="text-sm font-medium text-primary">
             Saldo Saat Ini
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div
-            className={`truncate text-xl font-bold ${
+            className={`truncate text-2xl font-bold tabular-nums ${
               report.currentBalance >= 0 ? 'text-foreground' : 'text-destructive'
             }`}
           >
             {formatRupiah(report.currentBalance)}
           </div>
+          <p className="mt-1 text-xs tabular-nums text-muted-foreground">
+            Saldo bulan lalu: {formatRupiah(report.previousMonthBalance)}
+          </p>
         </CardContent>
       </Card>
 
@@ -110,9 +101,12 @@ async function FuelStats() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="truncate text-xl font-bold text-emerald-600 dark:text-emerald-400">
+          <div className="truncate text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
             {formatRupiah(report.totalIncome)}
           </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {report.hijriMonth} {report.hijriYear}H
+          </p>
         </CardContent>
       </Card>
 
@@ -123,28 +117,35 @@ async function FuelStats() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="truncate text-xl font-bold text-destructive">
+          <div className="truncate text-2xl font-bold tabular-nums text-destructive">
             {formatRupiah(report.totalExpense)}
           </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {report.hijriMonth} {report.hijriYear}H
+          </p>
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm font-medium text-muted-foreground">
-            Net Bulan Ini
+            Selisih Bulan Ini
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div
-            className={`truncate text-xl font-bold ${
+            className={`truncate text-2xl font-bold tabular-nums ${
               report.balance >= 0
                 ? 'text-emerald-600 dark:text-emerald-400'
                 : 'text-destructive'
             }`}
           >
+            {report.balance >= 0 ? '+' : ''}
             {formatRupiah(report.balance)}
           </div>
+          <p className="mt-1 text-xs text-muted-foreground">
+            Pemasukan dikurangi pembelian BBM
+          </p>
         </CardContent>
       </Card>
     </div>
@@ -262,7 +263,7 @@ function FuelTransactionList({
           <div className="flex w-full items-center justify-between gap-3 sm:w-auto sm:justify-end">
             <div className="text-left sm:text-right">
               <p
-                className={`font-semibold ${
+                className={`font-semibold tabular-nums ${
                   trx.type === 'INCOME'
                     ? 'text-emerald-600 dark:text-emerald-400'
                     : 'text-amber-600 dark:text-amber-400'

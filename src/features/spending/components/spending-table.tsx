@@ -70,27 +70,35 @@ const columns: ColumnDef<SpendingRow>[] = [
   },
   {
     accessorKey: 'budget',
-    header: 'Anggaran',
-    cell: ({ row }) => formatRupiah(row.original.budget),
+    header: () => <div className="text-right">Anggaran</div>,
+    cell: ({ row }) => (
+      <div className="text-right tabular-nums">
+        {formatRupiah(row.original.budget)}
+      </div>
+    ),
   },
   {
     accessorKey: 'totalReceipts',
-    header: 'Total Nota',
-    cell: ({ row }) => formatRupiah(row.original.totalReceipts),
+    header: () => <div className="text-right">Total Nota</div>,
+    cell: ({ row }) => (
+      <div className="text-right tabular-nums">
+        {formatRupiah(row.original.totalReceipts)}
+      </div>
+    ),
   },
   {
     accessorKey: 'diff',
-    header: 'Selisih',
+    header: () => <div className="text-right">Selisih</div>,
     cell: ({ row }) => (
-      <span
-        className={`font-medium ${
+      <div
+        className={`text-right font-medium tabular-nums ${
           row.original.diff >= 0
             ? 'text-emerald-600 dark:text-emerald-400'
             : 'text-destructive'
         }`}
       >
         {formatRupiah(row.original.diff)}
-      </span>
+      </div>
     ),
   },
   {
