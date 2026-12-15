@@ -121,29 +121,24 @@ jobs:
           echo "TELEGRAM_REPORT_CHAT_ID=${{ secrets.TELEGRAM_REPORT_CHAT_ID }}" >> .env
 
           echo "HUSKY=0" >> .env
-          # echo "NODE_ENV=production" >> .env
-          # echo "NEXT_PUBLIC_IS_PRODUCTION=production" >> .env
           echo "NEXT_PUBLIC_APP_VERSION=${{ needs.start_notify.outputs.project_version || '1.0.0' }}" >> .env
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build Next.js app
+      - name: Build Next.js app (standalone)
         env:
           NODE_OPTIONS: --max-old-space-size=6144
         run: pnpm build
 
-      - name: Package artifacts
+      - name: Package standalone artifacts
         run: |
-          tar -czf build-files.tar.gz \
-            .next/ \
-            public/ \
-            package.json \
-            pnpm-lock.yaml \
-            next.config.* \
-            tailwind.config.* \
-            tsconfig.json \
-            .env.example || true
+          rm -rf .next/standalone/.next/static .next/standalone/public .next/standalone/.env
+          cp -r .next/static .next/standalone/.next/static
+          cp -r public .next/standalone/public
+          test -f .next/standalone/server.js
+          tar -czf build-files.tar.gz -C .next/standalone .
+          ls -lh build-files.tar.gz
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -172,112 +167,108 @@ jobs:
           mkdir -p ~/.ssh
           ssh-keyscan ${{ secrets.VPS_IP }} >> ~/.ssh/known_hosts
 
-      - name: Clone or pull on VPS
+      - name: Prepare VPS directories & upload artifact
         run: |
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes ${{ secrets.VPS_USER }}@${{ secrets.VPS_IP }} << EOF
-          set -e
-          APP_DIR="/home/${{ secrets.VPS_USER }}/project/new-akasia"
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes ${{ secrets.VPS_USER }}@${{ secrets.VPS_IP }} "mkdir -p /home/${{ secrets.VPS_USER }}/project/new-akasia/releases /home/${{ secrets.VPS_USER }}/project/new-akasia/shared"
+          rsync -avz build-files.tar.gz ${{ secrets.VPS_USER }}@${{ secrets.VPS_IP }}:/home/${{ secrets.VPS_USER }}/project/new-akasia/build-files.tar.gz
 
-          if [ ! -d "\$APP_DIR/.git" ]; then
-            echo "Directory not found or not a git repo, cloning..."
-            rm -rf "\$APP_DIR"
-            GIT_URL="https://${{ secrets.GH_PAT }}@github.com/${{ github.repository }}.git"
-            git clone "\$GIT_URL" "\$APP_DIR"
-            cd "\$APP_DIR"
-            git checkout main
-          else
-            echo "Directory exists, pulling latest code..."
-            cd "\$APP_DIR"
-            git pull origin main
-          fi
-          EOF
-
-
-      - name: Deploy to VPS
+      - name: Deploy standalone release to VPS (keep latest 3)
         run: |
-          rsync -avz build-files.tar.gz ${{ secrets.VPS_USER }}@${{ secrets.VPS_IP }}:/home/${{ secrets.VPS_USER }}/project/new-akasia/
-
-          ssh ${{ secrets.VPS_USER }}@${{ secrets.VPS_IP }} << 'EOF'
-          set -e
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes ${{ secrets.VPS_USER }}@${{ secrets.VPS_IP }} << 'EOF'
+          set -euo pipefail
           APP_DIR="/home/${{ secrets.VPS_USER }}/project/new-akasia"
-          cd "$APP_DIR"
+          SHORT_SHA="$(echo '${{ github.sha }}' | cut -c1-7)"
+          RELEASE_NAME="$(date -u +'%Y%m%d-%H%M%S')-${SHORT_SHA}"
+          RELEASE_DIR="$APP_DIR/releases/$RELEASE_NAME"
 
-          # cleanup old build files
-          rm -rf .next/ public/ package.json pnpm-lock.yaml next.config.* tailwind.config.* tsconfig.json .env.example || true
+          echo "📦 Preparing release: $RELEASE_NAME"
+          mkdir -p "$RELEASE_DIR" "$APP_DIR/shared"
 
-          # extract artifact
-          tar -xzf build-files.tar.gz
-          rm -f build-files.tar.gz
+          # Extract standalone bundle into isolated release directory
+          tar -xzf "$APP_DIR/build-files.tar.gz" -C "$RELEASE_DIR"
+          rm -f "$APP_DIR/build-files.tar.gz"
 
-          # recreate .env (app env, bukan ci/cd)
-          rm -f .env
-          echo "DATABASE_URL=${{ secrets.DATABASE_URL }}" >> .env
-          echo "NEXTAUTH_URL=${{ secrets.NEXTAUTH_URL }}" >> .env
-          echo "AUTH_TRUST_HOST=${{ secrets.AUTH_TRUST_HOST }}" >> .env
-          echo "AUTH_SECRET=${{ secrets.AUTH_SECRET }}" >> .env
-          echo "NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}" >> .env
-          echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}" >> .env
-          echo "SUPABASE_STORAGE_BUCKET=${{ secrets.SUPABASE_STORAGE_BUCKET }}" >> .env
-          echo "STORAGE_PROVIDER=${{ secrets.STORAGE_PROVIDER }}" >> .env
-          echo "STORAGE_FALLBACK_TO_SUPABASE=${{ secrets.STORAGE_FALLBACK_TO_SUPABASE }}" >> .env
-          echo "R2_ACCOUNT_ID=${{ secrets.R2_ACCOUNT_ID }}" >> .env
-          echo "R2_ENDPOINT=${{ secrets.R2_ENDPOINT }}" >> .env
-          echo "R2_ACCESS_KEY_ID=${{ secrets.R2_ACCESS_KEY_ID }}" >> .env
-          echo "R2_SECRET_ACCESS_KEY=${{ secrets.R2_SECRET_ACCESS_KEY }}" >> .env
-          echo "R2_BUCKET=${{ secrets.R2_BUCKET }}" >> .env
-          echo "R2_PUBLIC_URL=${{ secrets.R2_PUBLIC_URL }}" >> .env
-          echo "R2_LEGACY_PUBLIC_URLS=${{ secrets.R2_LEGACY_PUBLIC_URLS }}" >> .env
-          echo "INTEGRATION_API_BASE_URL=${{ secrets.INTEGRATION_API_BASE_URL }}" >> .env
-          echo "INTEGRATION_API_KEY=${{ secrets.INTEGRATION_API_KEY }}" >> .env
-          echo "INTEGRATION_DIVISION_ID=${{ secrets.INTEGRATION_DIVISION_ID }}" >> .env
-          echo "INTEGRATION_API_TIMEOUT_MS=${{ secrets.INTEGRATION_API_TIMEOUT_MS }}" >> .env
-          echo "WA_API_URL=${{ secrets.WA_API_URL }}" >> .env
-          echo "WA_SESSION_ID=${{ secrets.WA_SESSION_ID }}" >> .env
-          echo "WA_API_KEY=${{ secrets.WA_API_KEY }}" >> .env
-          echo "WA_RECIPIENT=${{ secrets.WA_RECIPIENT }}" >> .env
-          echo "WA_USAGE_SESSION_ID=${{ secrets.WA_USAGE_SESSION_ID }}" >> .env
-          echo "WA_USAGE_RECIPIENT=${{ secrets.WA_USAGE_RECIPIENT }}" >> .env
-          echo "WA_APPROVAL_RECIPIENT=${{ secrets.WA_APPROVAL_RECIPIENT }}" >> .env
-          echo "TELEGRAM_REPORT_BOT_TOKEN=${{ secrets.TELEGRAM_REPORT_BOT_TOKEN }}" >> .env
-          echo "TELEGRAM_REPORT_CHAT_ID=${{ secrets.TELEGRAM_REPORT_CHAT_ID }}" >> .env
+          # Recreate shared .env (app env, bukan ci/cd)
+          ENV_FILE="$APP_DIR/shared/.env"
+          rm -f "$ENV_FILE"
+          {
+            echo "DATABASE_URL=${{ secrets.DATABASE_URL }}"
+            echo "NEXTAUTH_URL=${{ secrets.NEXTAUTH_URL }}"
+            echo "AUTH_TRUST_HOST=${{ secrets.AUTH_TRUST_HOST }}"
+            echo "AUTH_SECRET=${{ secrets.AUTH_SECRET }}"
+            echo "NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}"
+            echo "SUPABASE_STORAGE_BUCKET=${{ secrets.SUPABASE_STORAGE_BUCKET }}"
+            echo "STORAGE_PROVIDER=${{ secrets.STORAGE_PROVIDER }}"
+            echo "STORAGE_FALLBACK_TO_SUPABASE=${{ secrets.STORAGE_FALLBACK_TO_SUPABASE }}"
+            echo "R2_ACCOUNT_ID=${{ secrets.R2_ACCOUNT_ID }}"
+            echo "R2_ENDPOINT=${{ secrets.R2_ENDPOINT }}"
+            echo "R2_ACCESS_KEY_ID=${{ secrets.R2_ACCESS_KEY_ID }}"
+            echo "R2_SECRET_ACCESS_KEY=${{ secrets.R2_SECRET_ACCESS_KEY }}"
+            echo "R2_BUCKET=${{ secrets.R2_BUCKET }}"
+            echo "R2_PUBLIC_URL=${{ secrets.R2_PUBLIC_URL }}"
+            echo "R2_LEGACY_PUBLIC_URLS=${{ secrets.R2_LEGACY_PUBLIC_URLS }}"
+            echo "INTEGRATION_API_BASE_URL=${{ secrets.INTEGRATION_API_BASE_URL }}"
+            echo "INTEGRATION_API_KEY=${{ secrets.INTEGRATION_API_KEY }}"
+            echo "INTEGRATION_DIVISION_ID=${{ secrets.INTEGRATION_DIVISION_ID }}"
+            echo "INTEGRATION_API_TIMEOUT_MS=${{ secrets.INTEGRATION_API_TIMEOUT_MS }}"
+            echo "WA_API_URL=${{ secrets.WA_API_URL }}"
+            echo "WA_SESSION_ID=${{ secrets.WA_SESSION_ID }}"
+            echo "WA_API_KEY=${{ secrets.WA_API_KEY }}"
+            echo "WA_RECIPIENT=${{ secrets.WA_RECIPIENT }}"
+            echo "WA_USAGE_SESSION_ID=${{ secrets.WA_USAGE_SESSION_ID }}"
+            echo "WA_USAGE_RECIPIENT=${{ secrets.WA_USAGE_RECIPIENT }}"
+            echo "WA_APPROVAL_RECIPIENT=${{ secrets.WA_APPROVAL_RECIPIENT }}"
+            echo "TELEGRAM_REPORT_BOT_TOKEN=${{ secrets.TELEGRAM_REPORT_BOT_TOKEN }}"
+            echo "TELEGRAM_REPORT_CHAT_ID=${{ secrets.TELEGRAM_REPORT_CHAT_ID }}"
+            echo "HUSKY=0"
+            echo "NEXT_PUBLIC_APP_VERSION=${{ needs.start_notify.outputs.project_version || '1.0.0' }}"
+          } > "$ENV_FILE"
+          chmod 600 "$ENV_FILE"
 
-          echo "HUSKY=0" >> .env
-          # echo "NODE_ENV=production" >> .env
-          # echo "NEXT_PUBLIC_IS_PRODUCTION=production" >> .env
-          echo "NEXT_PUBLIC_APP_VERSION=${{ needs.start_notify.outputs.project_version || '1.0.0' }}" >> .env
+          ln -sfn "$ENV_FILE" "$RELEASE_DIR/.env"
 
-          # setup nvm
+          # Atomically switch current symlink to the new release
+          ln -sfn "$RELEASE_DIR" "$APP_DIR/current"
+
+          # Setup nvm & Node 24
           export NVM_DIR="$HOME/.nvm"
           [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-
           nvm use 24
           node -v
-          pnpm -v
 
-
-          # install prod deps
-          if command -v pnpm >/dev/null 2>&1; then
-            pnpm install --frozen-lockfile
-            # pnpm install --production
-          else
-            npm i -g pnpm
-            pnpm install --frozen-lockfile
-            # pnpm install --production
-          fi
-
-          # restart pm2
+          # Restart PM2 pointing to current/server.js
           echo "🔄 Restarting PM2 process..."
           if pm2 describe new-akasia > /dev/null 2>&1; then
             pm2 stop new-akasia || true
             pm2 delete new-akasia || true
           fi
 
-          echo "Starting application on port 4455..."
-          pm2 start npm --name "new-akasia" -- start -- -p 4455
+          echo "Starting standalone server on port 4455..."
+          PORT=4455 HOSTNAME=0.0.0.0 pm2 start "$APP_DIR/current/server.js" \
+            --name "new-akasia" \
+            --cwd "$APP_DIR/current" \
+            --node-args="--env-file=.env"
 
           sleep 5
           pm2 describe new-akasia > /dev/null
           pm2 logs new-akasia --lines 10 --nostream || true
+
+          # Clean up legacy files from old non-standalone layout (keep only current, releases, shared)
+          echo "🧹 Cleaning legacy files in $APP_DIR..."
+          find "$APP_DIR" -mindepth 1 -maxdepth 1 \
+            ! -name 'current' \
+            ! -name 'releases' \
+            ! -name 'shared' \
+            -exec rm -rf {} +
+
+          # Keep only the 3 most recent releases
+          echo "🧹 Pruning old releases (keeping latest 3)..."
+          ls -1dt "$APP_DIR/releases"/* | tail -n +4 | xargs -r rm -rf
+
+          echo "📊 Active releases:"
+          ls -1dt "$APP_DIR/releases"/*
+          du -sh "$APP_DIR"
           EOF
 
   notify:
