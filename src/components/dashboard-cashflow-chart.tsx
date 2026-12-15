@@ -37,23 +37,29 @@ function formatCompactRupiah(value: number) {
 
 export function DashboardCashflowChart({ data }: { data: CashflowPoint[] }) {
   return (
-    <ChartContainer config={chartConfig} className="h-[260px] w-full">
+    <ChartContainer
+      config={chartConfig}
+      className="aspect-auto h-[220px] w-full min-w-0 sm:h-[260px]"
+    >
       <BarChart
         accessibilityLayer
         data={data}
-        margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+        margin={{ top: 8, right: 4, left: -12, bottom: 0 }}
       >
         <CartesianGrid vertical={false} />
         <XAxis
           dataKey="month"
           tickLine={false}
-          tickMargin={10}
+          tickMargin={8}
           axisLine={false}
+          interval={0}
+          tick={{ fontSize: 11 }}
         />
         <YAxis
           tickLine={false}
           axisLine={false}
-          width={56}
+          width={52}
+          tick={{ fontSize: 11 }}
           tickFormatter={(v) => formatCompactRupiah(Number(v))}
         />
         <ChartTooltip
@@ -74,8 +80,18 @@ export function DashboardCashflowChart({ data }: { data: CashflowPoint[] }) {
           }
         />
         <ChartLegend content={<ChartLegendContent />} />
-        <Bar dataKey="income" fill="var(--color-income)" radius={[4, 4, 0, 0]} />
-        <Bar dataKey="expense" fill="var(--color-expense)" radius={[4, 4, 0, 0]} />
+        <Bar
+          dataKey="income"
+          fill="var(--color-income)"
+          radius={[4, 4, 0, 0]}
+          maxBarSize={28}
+        />
+        <Bar
+          dataKey="expense"
+          fill="var(--color-expense)"
+          radius={[4, 4, 0, 0]}
+          maxBarSize={28}
+        />
       </BarChart>
     </ChartContainer>
   );

@@ -199,23 +199,23 @@ export default async function DashboardPage() {
             Ringkasan operasional armada dan keuangan
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" asChild>
+        <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+          <Button size="sm" asChild className="w-full sm:w-auto">
             <Link href="/dashboard/finance/expense">
-              <Plus className="size-4" />
-              Pengeluaran
+              <Plus className="size-4 shrink-0" />
+              <span className="truncate">Pengeluaran</span>
             </Link>
           </Button>
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" size="sm" asChild className="w-full sm:w-auto">
             <Link href="/dashboard/fuel/purchase">
-              <Fuel className="size-4" />
-              Isi BBM
+              <Fuel className="size-4 shrink-0" />
+              <span className="truncate">Isi BBM</span>
             </Link>
           </Button>
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" size="sm" asChild className="w-full sm:w-auto">
             <Link href="/dashboard/perizinan/new">
-              <Shield className="size-4" />
-              Perizinan
+              <Shield className="size-4 shrink-0" />
+              <span className="truncate">Perizinan</span>
             </Link>
           </Button>
         </div>
@@ -255,11 +255,11 @@ export default async function DashboardPage() {
       </div>
 
       {/* Decision Row: Cashflow Chart + Perlu Tindakan */}
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-3">
         {showFinanceSummary && (
-          <Card className="lg:col-span-2">
-            <CardHeader className="flex flex-row items-start justify-between space-y-0">
-              <div>
+          <Card className="min-w-0 overflow-hidden lg:col-span-2">
+            <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+              <div className="min-w-0">
                 <CardTitle className="text-base">
                   Tren Cashflow Keuangan
                 </CardTitle>
@@ -268,28 +268,28 @@ export default async function DashboardPage() {
                   terakhir
                 </CardDescription>
               </div>
-              <Button variant="ghost" size="sm" asChild className="-mr-2 h-8 text-xs">
+              <Button variant="ghost" size="sm" asChild className="-mr-2 h-8 shrink-0 text-xs">
                 <Link href="/dashboard/finance/report">
                   Laporan
                   <ArrowRight className="size-3.5" />
                 </Link>
               </Button>
             </CardHeader>
-            <CardContent>
+            <CardContent className="px-2 sm:px-6">
               <DashboardCashflowChart data={cashflowData} />
             </CardContent>
           </Card>
         )}
 
-        <Card className={showFinanceSummary ? '' : 'lg:col-span-3'}>
+        <Card className={showFinanceSummary ? 'min-w-0' : 'min-w-0 lg:col-span-3'}>
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <CardTitle className="flex items-center gap-2 text-base">
-                <AlertCircle className="size-4 text-primary" />
+                <AlertCircle className="size-4 shrink-0 text-primary" />
                 Perlu Tindakan
               </CardTitle>
               {actionItems.length > 0 && (
-                <Badge variant="secondary" className="tabular-nums">
+                <Badge variant="secondary" className="shrink-0 tabular-nums">
                   {actionItems.reduce((sum, item) => sum + item.count, 0)}
                 </Badge>
               )}
@@ -330,7 +330,7 @@ export default async function DashboardPage() {
                       >
                         <item.icon className="size-4" />
                       </div>
-                      <span className="truncate text-sm font-medium text-foreground">
+                      <span className="line-clamp-2 text-sm font-medium text-foreground">
                         {item.title}
                       </span>
                     </div>
@@ -353,11 +353,11 @@ export default async function DashboardPage() {
       </div>
 
       {/* Summary Cards */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="text-base">Transaksi Terakhir</CardTitle>
-            <Button variant="ghost" size="sm" asChild className="-mr-2 h-8 text-xs">
+      <div className="grid min-w-0 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
+            <CardTitle className="truncate text-base">Transaksi Terakhir</CardTitle>
+            <Button variant="ghost" size="sm" asChild className="-mr-2 h-8 shrink-0 text-xs">
               <Link href="/dashboard/finance">
                 Lihat Semua
                 <ArrowRight className="size-3.5" />
@@ -410,18 +410,18 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0">
-            <div className="flex items-center gap-2">
-              <CardTitle className="text-base">Status Armada</CardTitle>
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <CardTitle className="truncate text-base">Status Armada</CardTitle>
               <Badge
                 variant="outline"
-                className="border-emerald-500/40 tabular-nums text-emerald-600 dark:text-emerald-400"
+                className="shrink-0 border-emerald-500/40 tabular-nums text-emerald-600 dark:text-emerald-400"
               >
                 {availableCars} Tersedia
               </Badge>
             </div>
-            <Button variant="ghost" size="sm" asChild className="-mr-2 h-8 text-xs">
+            <Button variant="ghost" size="sm" asChild className="-mr-2 h-8 shrink-0 text-xs">
               <Link href="/dashboard/cars">
                 Lihat Semua
                 <ArrowRight className="size-3.5" />
@@ -484,20 +484,20 @@ export default async function DashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0">
-            <div className="flex items-center gap-2">
-              <CardTitle className="text-base">Pajak Mendatang</CardTitle>
+        <Card className="min-w-0">
+          <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <CardTitle className="truncate text-base">Pajak Mendatang</CardTitle>
               {upcomingTaxes.length > 0 && (
                 <Badge
                   variant="outline"
-                  className="border-destructive/40 tabular-nums text-destructive"
+                  className="shrink-0 border-destructive/40 tabular-nums text-destructive"
                 >
                   {upcomingTaxes.length}
                 </Badge>
               )}
             </div>
-            <Button variant="ghost" size="sm" asChild className="-mr-2 h-8 text-xs">
+            <Button variant="ghost" size="sm" asChild className="-mr-2 h-8 shrink-0 text-xs">
               <Link href="/dashboard/tax">
                 Lihat Semua
                 <ArrowRight className="size-3.5" />

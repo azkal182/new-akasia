@@ -53,9 +53,9 @@ export default async function DashboardLayout({
     <DriverModeProvider forceEnabled={isDriver}>
       <SidebarProvider>
         <Sidebar user={session.user} badges={badges} />
-        <SidebarInset>
+        <SidebarInset className="min-w-0 overflow-x-hidden">
           <Header user={session.user} />
-          <main className="flex-1 p-4 md:p-6">
+          <main className="min-w-0 flex-1 p-4 md:p-6">
             <DashboardContent>{children}</DashboardContent>
           </main>
           <DriverBottomNav />
