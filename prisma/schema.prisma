@@ -75,6 +75,8 @@ model Transaction {
     @@index([type])
     @@index([ledger])
     @@index([userId])
+    @@index([ledger, deletedAt, date])
+    @@index([ledger, type, deletedAt, date])
 }
 
 enum TransactionType {
@@ -178,6 +180,8 @@ model UsageRecord {
 
     @@index([status])
     @@index([carId])
+    @@index([userId, endTime])
+    @@index([carId, startTime])
 }
 
 enum UsageStatus {
@@ -235,6 +239,7 @@ model Tax {
 
     @@index([dueDate])
     @@index([isPaid])
+    @@index([isPaid, dueDate])
 }
 
 model TaxPayment {
