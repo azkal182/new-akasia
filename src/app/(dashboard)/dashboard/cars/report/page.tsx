@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import moment from 'moment-hijri';
+import { getCurrentHijriYearMonth } from '@/lib/hijri';
 import { ArrowLeft, FileText, Filter, Car, Clock, Users, MapPin, Download, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -39,8 +39,8 @@ type UsageRecord = Awaited<ReturnType<typeof getUsageRecordsByHijriMonth>>['reco
 type CarItem = { id: string; name: string; licensePlate: string | null };
 
 export default function CarsReportPage() {
-    const currentHijriYear = moment().iYear();
-    const currentHijriMonth = moment().iMonth() + 1;
+    const { hijriYear: currentHijriYear, hijriMonth: currentHijriMonth } =
+        getCurrentHijriYearMonth();
 
     const [hijriYear, setHijriYear] = useState(currentHijriYear);
     const [hijriMonth, setHijriMonth] = useState(currentHijriMonth);

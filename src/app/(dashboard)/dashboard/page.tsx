@@ -40,7 +40,7 @@ import {
   getTransactions,
   getHijriMonthlyStats,
 } from '@/features/finance/actions';
-import { getCars } from '@/features/cars/actions';
+import { getCars, getCurrentUserDrivingStatus } from '@/features/cars/actions';
 import { getPengajuans } from '@/features/pengajuan/actions';
 import { getPendingPerizinans } from '@/features/perizinan/actions';
 import { getUpcomingTaxes } from '@/features/tax/actions';
@@ -99,6 +99,7 @@ export default async function DashboardPage() {
     upcomingTaxes,
     fuelReport,
     cashflowStats,
+    drivingStatus,
   ] = await Promise.all([
     showFinanceSummary ? getBalance() : Promise.resolve(0),
     getCars(),
@@ -114,6 +115,7 @@ export default async function DashboardPage() {
           ),
         )
       : Promise.resolve([]),
+    getCurrentUserDrivingStatus(),
   ]);
 
   const cashflowData: CashflowPoint[] = lastSixMonths.map((item, idx) => ({
@@ -222,7 +224,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* Driver Status Card */}
-      <DashboardDriverStatus />
+      <DashboardDriverStatus initialDrivingStatus={drivingStatus} />
 
       {/* Stats Grid */}
       <div

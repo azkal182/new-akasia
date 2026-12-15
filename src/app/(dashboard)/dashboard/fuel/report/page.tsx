@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from "next/link";
-import moment from "moment-hijri";
+import { getCurrentHijriYearMonth } from "@/lib/hijri";
 import {
   ArrowLeft,
   FileText,
@@ -67,8 +67,8 @@ type CarItem = { id: string; name: string; licensePlate: string | null };
 export default function FuelReportPage() {
   const { data: session, status } = useSession();
   const router = useRouter();
-  const currentHijriYear = moment().iYear();
-  const currentHijriMonth = moment().iMonth() + 1;
+  const { hijriYear: currentHijriYear, hijriMonth: currentHijriMonth } =
+    getCurrentHijriYearMonth();
 
   // Guard: hanya ADMIN yang boleh akses halaman ini
   useEffect(() => {

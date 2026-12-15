@@ -93,6 +93,45 @@ function formatRemainingTime(
   };
 }
 
+function RemainingTimeText({
+  record,
+}: {
+  record: {
+    startTime: Date | string;
+    estimatedDurationMinutes?: number | null;
+    estimatedDays?: number | null;
+  };
+}) {
+  const [now, setNow] = useState(() => Date.now());
+  const hasEstimate = Boolean(
+    record.estimatedDurationMinutes ?? record.estimatedDays,
+  );
+
+  useEffect(() => {
+    if (!hasEstimate) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [hasEstimate]);
+
+  const remainingTime = formatRemainingTime(record, now);
+  if (!remainingTime) {
+    return null;
+  }
+
+  return (
+    <p
+      className={
+        remainingTime.expired
+          ? 'font-medium tabular-nums text-destructive'
+          : 'font-medium tabular-nums text-primary'
+      }
+    >
+      <Clock3 className="mr-1 inline size-3" />
+      {remainingTime.label}
+    </p>
+  );
+}
+
 function CarAutocomplete({
   cars,
   value,
@@ -210,7 +249,6 @@ export function DriverView() {
   const [showStartDialog, setShowStartDialog] = useState(false);
   const [showEndDialog, setShowEndDialog] = useState(false);
   const [showRefuelDialog, setShowRefuelDialog] = useState(false);
-  const [currentTime, setCurrentTime] = useState(() => Date.now());
 
   const [selectedCarId, setSelectedCarId] = useState('');
   const [purpose, setPurpose] = useState('');
@@ -277,15 +315,6 @@ export function DriverView() {
   useEffect(() => {
     loadData();
   }, [loadData]);
-
-  useEffect(() => {
-    if (drivingStatus.length === 0) {
-      return;
-    }
-
-    const timer = window.setInterval(() => setCurrentTime(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, [drivingStatus.length]);
 
   async function handleStartDriving() {
     if (!selectedCarId) {
@@ -533,21 +562,7 @@ export function DriverView() {
                             Estimasi: {formatUsageEstimate(status)}
                           </p>
                         )}
-                        {(() => {
-                          const remainingTime = formatRemainingTime(status, currentTime);
-                          return remainingTime ? (
-                            <p
-                              className={
-                                remainingTime.expired
-                                  ? 'font-medium text-destructive'
-                                  : 'font-medium text-primary'
-                              }
-                            >
-                              <Clock3 className="mr-1 inline size-3" />
-                              {remainingTime.label}
-                            </p>
-                          ) : null;
-                        })()}
+                        <RemainingTimeText record={status} />
                       </div>
                     </div>
                   </div>

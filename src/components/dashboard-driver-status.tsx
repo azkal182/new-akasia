@@ -1,16 +1,25 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { getCurrentUserDrivingStatus } from '@/features/cars/actions';
 import { DriverStatusCard } from './driver-status-card';
 
 type DrivingStatus = Awaited<ReturnType<typeof getCurrentUserDrivingStatus>>;
 
-export function DashboardDriverStatus() {
-  const [drivingStatus, setDrivingStatus] = useState<DrivingStatus>([]);
-  const [loading, setLoading] = useState(true);
+interface DashboardDriverStatusProps {
+  initialDrivingStatus?: DrivingStatus;
+}
 
-  async function loadStatus() {
+export function DashboardDriverStatus({
+  initialDrivingStatus,
+}: DashboardDriverStatusProps) {
+  const hasInitial = initialDrivingStatus !== undefined;
+  const [drivingStatus, setDrivingStatus] = useState<DrivingStatus>(
+    initialDrivingStatus ?? [],
+  );
+  const [loading, setLoading] = useState(!hasInitial);
+
+  const loadStatus = useCallback(async () => {
     setLoading(true);
     try {
       const status = await getCurrentUserDrivingStatus();
@@ -18,17 +27,15 @@ export function DashboardDriverStatus() {
     } finally {
       setLoading(false);
     }
-  }
-
-  useEffect(() => {
-    loadStatus();
   }, []);
 
-  if (loading) {
-    return null;
-  }
+  useEffect(() => {
+    if (!hasInitial) {
+      void loadStatus();
+    }
+  }, [hasInitial, loadStatus]);
 
-  if (drivingStatus.length === 0) {
+  if (loading || drivingStatus.length === 0) {
     return null;
   }
 
