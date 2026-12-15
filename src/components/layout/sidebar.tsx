@@ -23,6 +23,7 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -31,30 +32,39 @@ import {
 import { can, type UserRole } from '@/lib/permissions';
 import { useDriverMode } from '@/contexts/driver-mode-context';
 
+export interface SidebarBadges {
+  perizinan?: number;
+  pengajuan?: number;
+  tax?: number;
+}
+
 interface SidebarProps {
   user: {
     name?: string | null;
     username?: string;
     role?: string;
   };
+  badges?: SidebarBadges;
 }
 
-const menuItems = [
+type NavItem = {
+  title: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badgeKey?: keyof SidebarBadges;
+  exact?: boolean;
+};
+
+const overviewItems: NavItem[] = [
   {
     title: 'Dashboard',
     href: '/dashboard',
     icon: LayoutDashboard,
+    exact: true,
   },
-  {
-    title: 'Keuangan',
-    href: '/dashboard/finance',
-    icon: Wallet,
-  },
-  {
-    title: 'Belanja',
-    href: '/spending',
-    icon: ClipboardList,
-  },
+];
+
+const fleetItems: NavItem[] = [
   {
     title: 'Armada',
     href: '/dashboard/cars',
@@ -66,23 +76,39 @@ const menuItems = [
     icon: Fuel,
   },
   {
-    title: 'Pengajuan',
-    href: '/dashboard/pengajuan',
-    icon: FileText,
-  },
-  {
     title: 'Perizinan',
     href: '/dashboard/perizinan',
     icon: Shield,
+    badgeKey: 'perizinan',
   },
   {
     title: 'Pajak',
     href: '/dashboard/tax',
     icon: Receipt,
+    badgeKey: 'tax',
   },
 ];
 
-const programKerjaItems = [
+const financeItems: NavItem[] = [
+  {
+    title: 'Keuangan',
+    href: '/dashboard/finance',
+    icon: Wallet,
+  },
+  {
+    title: 'Belanja',
+    href: '/spending',
+    icon: ClipboardList,
+  },
+  {
+    title: 'Pengajuan',
+    href: '/dashboard/pengajuan',
+    icon: FileText,
+    badgeKey: 'pengajuan',
+  },
+];
+
+const programKerjaItems: NavItem[] = [
   {
     title: 'Laporan Hari Ini',
     href: '/dashboard/program-kerja/today',
@@ -95,7 +121,7 @@ const programKerjaItems = [
   },
 ];
 
-const adminMenuItems = [
+const adminMenuItems: NavItem[] = [
   {
     title: 'Pengguna',
     href: '/dashboard/users',
@@ -136,7 +162,7 @@ const driverMenuItems = [
   },
 ];
 
-export function Sidebar({ user }: SidebarProps) {
+export function Sidebar({ user, badges }: SidebarProps) {
   const pathname = usePathname();
   const { isDriverMode } = useDriverMode();
   const { setOpenMobile } = useSidebar();
@@ -144,6 +170,44 @@ export function Sidebar({ user }: SidebarProps) {
   const handleLinkClick = () => {
     setOpenMobile(false);
   };
+
+  const renderGroup = (label: string, items: NavItem[]) => (
+    <SidebarGroup>
+      <SidebarGroupLabel>{label}</SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          {items.map((item) => {
+            const isActive = item.exact
+              ? pathname === item.href
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const badgeCount = item.badgeKey ? (badges?.[item.badgeKey] ?? 0) : 0;
+
+            return (
+              <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={isActive}
+                  tooltip={item.title}
+                >
+                  <Link href={item.href} onClick={handleLinkClick}>
+                    <item.icon />
+                    <span>{item.title}</span>
+                  </Link>
+                </SidebarMenuButton>
+                {badgeCount > 0 && (
+                  <SidebarMenuBadge className="rounded-full bg-primary/15 px-1.5 text-[11px] font-semibold text-primary tabular-nums">
+                    {badgeCount > 99 ? '99+' : badgeCount}
+                  </SidebarMenuBadge>
+                )}
+              </SidebarMenuItem>
+            );
+          })}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  );
+
+  const showMainMenu = can.viewMainMenu((user.role as UserRole) ?? 'USER');
 
   return (
     <ShadcnSidebar collapsible="icon">
@@ -195,92 +259,17 @@ export function Sidebar({ user }: SidebarProps) {
           </SidebarGroup>
         ) : (
           <>
-            {can.viewMainMenu((user.role as UserRole) ?? 'USER') && (
-              <SidebarGroup>
-                <SidebarGroupLabel>Menu Utama</SidebarGroupLabel>
-                <SidebarGroupContent>
-                  <SidebarMenu>
-                    {menuItems.map((item) => {
-                      const isActive =
-                        item.href === '/dashboard'
-                          ? pathname === '/dashboard'
-                          : pathname === item.href ||
-                            pathname.startsWith(`${item.href}/`);
-                      return (
-                        <SidebarMenuItem key={item.href}>
-                          <SidebarMenuButton
-                            asChild
-                            isActive={isActive}
-                            tooltip={item.title}
-                          >
-                            <Link href={item.href} onClick={handleLinkClick}>
-                              <item.icon />
-                              <span>{item.title}</span>
-                            </Link>
-                          </SidebarMenuButton>
-                        </SidebarMenuItem>
-                      );
-                    })}
-                  </SidebarMenu>
-                </SidebarGroupContent>
-              </SidebarGroup>
+            {showMainMenu && (
+              <>
+                {renderGroup('Utama', overviewItems)}
+                {renderGroup('Operasional Armada', fleetItems)}
+                {renderGroup('Keuangan & Pengadaan', financeItems)}
+              </>
             )}
 
-            <SidebarGroup>
-              <SidebarGroupLabel>Program Kerja</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {programKerjaItems.map((item) => {
-                    const isActive =
-                      pathname === item.href ||
-                      pathname.startsWith(`${item.href}/`);
-                    return (
-                      <SidebarMenuItem key={item.href}>
-                        <SidebarMenuButton
-                          asChild
-                          isActive={isActive}
-                          tooltip={item.title}
-                        >
-                          <Link href={item.href} onClick={handleLinkClick}>
-                            <item.icon />
-                            <span>{item.title}</span>
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    );
-                  })}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
+            {renderGroup('Program Kerja', programKerjaItems)}
 
-            {user.role === 'ADMIN' && (
-              <SidebarGroup>
-                <SidebarGroupLabel>Admin</SidebarGroupLabel>
-                <SidebarGroupContent>
-                  <SidebarMenu>
-                    {adminMenuItems.map((item) => {
-                      const isActive =
-                        pathname === item.href ||
-                        pathname.startsWith(`${item.href}/`);
-                      return (
-                        <SidebarMenuItem key={item.href}>
-                          <SidebarMenuButton
-                            asChild
-                            isActive={isActive}
-                            tooltip={item.title}
-                          >
-                            <Link href={item.href} onClick={handleLinkClick}>
-                              <item.icon />
-                              <span>{item.title}</span>
-                            </Link>
-                          </SidebarMenuButton>
-                        </SidebarMenuItem>
-                      );
-                    })}
-                  </SidebarMenu>
-                </SidebarGroupContent>
-              </SidebarGroup>
-            )}
+            {user.role === 'ADMIN' && renderGroup('Admin', adminMenuItems)}
           </>
         )}
       </SidebarContent>

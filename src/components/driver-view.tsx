@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Car, Clock3, Fuel, Play, StopCircle, Navigation, MapPin } from 'lucide-react';
+import { Car, Clock3, Fuel, Play, StopCircle, Navigation, MapPin, Camera, Upload } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -224,6 +224,7 @@ export function DriverView() {
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
   const receiptInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
   const carSelectRef = useRef<HTMLButtonElement>(null);
   const purposeInputRef = useRef<HTMLInputElement>(null);
   const destinationInputRef = useRef<HTMLInputElement>(null);
@@ -787,6 +788,14 @@ export function DriverView() {
                 onChange={handleReceiptChange}
                 className="hidden"
               />
+              <input
+                ref={cameraInputRef}
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handleReceiptChange}
+                className="hidden"
+              />
               {receiptPreview ? (
                 <div className="space-y-2">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -795,23 +804,48 @@ export function DriverView() {
                     alt="Receipt preview"
                     className="max-h-40 rounded-lg border border-border"
                   />
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => cameraInputRef.current?.click()}
+                    >
+                      <Camera className="size-4" />
+                      Foto Ulang
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => receiptInputRef.current?.click()}
+                    >
+                      <Upload className="size-4" />
+                      Pilih File
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="border-dashed"
+                  >
+                    <Camera className="size-4" />
+                    Foto Nota
+                  </Button>
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => receiptInputRef.current?.click()}
+                    className="border-dashed text-muted-foreground"
                   >
-                    Ganti Nota
+                    <Upload className="size-4" />
+                    Pilih Galeri
                   </Button>
                 </div>
-              ) : (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => receiptInputRef.current?.click()}
-                  className="w-full border-dashed text-muted-foreground"
-                >
-                  Upload Nota/Struk
-                </Button>
               )}
             </div>
             {totalAmount && totalAmount > 0 && (

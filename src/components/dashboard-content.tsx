@@ -13,16 +13,16 @@ export function DashboardContent({ children }: DashboardContentProps) {
   const { isDriverMode } = useDriverMode();
   const pathname = usePathname();
 
-  // Saat driver mode aktif:
-  // - Jika sedang di halaman Program Kerja → tampilkan halaman tersebut (children)
-  // - Jika di halaman lain → tampilkan DriverView (operasional kendaraan)
   const isDriverAllowedPage =
     pathname.startsWith('/dashboard/program-kerja') ||
     pathname.startsWith('/dashboard/cars/summary');
 
-  if (isDriverMode && !isDriverAllowedPage) {
-    return <DriverView />;
+  const content =
+    isDriverMode && !isDriverAllowedPage ? <DriverView /> : children;
+
+  if (isDriverMode) {
+    return <div className="pb-20 md:pb-0">{content}</div>;
   }
 
-  return <>{children}</>;
+  return <>{content}</>;
 }
