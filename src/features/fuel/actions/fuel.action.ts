@@ -544,7 +544,13 @@ export async function getFuelMonthlyReport(
 
   startDate = clampFuelStartDate(startDate);
 
-  const [incomeTotal, expenseTotal, currentBalance] = await Promise.all([
+  const [
+    incomeTotal,
+    expenseTotal,
+    currentBalance,
+    previousMonthBalance,
+    fuelPurchasesForCars,
+  ] = await Promise.all([
     prisma.transaction.aggregate({
       where: {
         type: TransactionType.INCOME,
@@ -564,23 +570,22 @@ export async function getFuelMonthlyReport(
       _sum: { amount: true },
     }),
     calculateCurrentFuelBalance(),
-  ]);
-
-  // Get fuel usage per car from the transaction ledger date, not FuelPurchase.createdAt.
-  const fuelPurchasesForCars = await prisma.fuelPurchase.findMany({
-    where: {
-      transaction: {
-        type: TransactionType.FUEL_PURCHASE,
-        ledger: TransactionLedger.FUEL,
-        date: { gte: startDate, lte: endDate },
-        deletedAt: null,
+    calculateFuelBalanceBefore(startDate),
+    prisma.fuelPurchase.findMany({
+      where: {
+        transaction: {
+          type: TransactionType.FUEL_PURCHASE,
+          ledger: TransactionLedger.FUEL,
+          date: { gte: startDate, lte: endDate },
+          deletedAt: null,
+        },
       },
-    },
-    select: {
-      carId: true,
-      totalAmount: true,
-    },
-  });
+      select: {
+        carId: true,
+        totalAmount: true,
+      },
+    }),
+  ]);
 
   const fuelByCarMap = new Map<string, { carId: string; amount: number; count: number }>();
   for (const purchase of fuelPurchasesForCars) {
@@ -598,16 +603,19 @@ export async function getFuelMonthlyReport(
   }
   const fuelBycar = Array.from(fuelByCarMap.values());
 
-  // Get car names
-  const cars = await prisma.car.findMany({
-    where: {
-      id: { in: fuelBycar.map((f) => f.carId) },
-    },
-    select: { id: true, name: true, licensePlate: true },
-  });
+  // Get car names only when there are fuel purchases
+  const carIds = fuelBycar.map((f) => f.carId);
+  const cars =
+    carIds.length > 0
+      ? await prisma.car.findMany({
+          where: { id: { in: carIds } },
+          select: { id: true, name: true, licensePlate: true },
+        })
+      : [];
 
+  const carMap = new Map(cars.map((c) => [c.id, c]));
   const fuelByCarWithNames = fuelBycar.map((f) => {
-    const car = cars.find((c) => c.id === f.carId);
+    const car = carMap.get(f.carId);
     return {
       ...f,
       carName: car?.name ?? "Unknown",
@@ -626,8 +634,69 @@ export async function getFuelMonthlyReport(
     totalExpense: expenseTotal._sum.amount ?? 0,
     balance: (incomeTotal._sum.amount ?? 0) - (expenseTotal._sum.amount ?? 0),
     currentBalance,
-    previousMonthBalance: await calculateFuelBalanceBefore(startDate),
+    previousMonthBalance,
     fuelBycar: fuelByCarWithNames,
+  };
+}
+
+export async function getFuelMonthlyExpenseSummary(
+  hijriYear: number,
+  hijriMonth: number,
+) {
+  let startDate: Date;
+  let endDate: Date;
+  let hijriMonthName: string;
+  let hijriYearStr = String(hijriYear);
+
+  try {
+    const startStr = `${hijriYear}/${hijriMonth}/1`;
+    const startMoment = moment(startStr, "iYYYY/iM/iD");
+    startDate = startMoment.startOf("day").toDate();
+
+    const nextMonth = hijriMonth === 12 ? 1 : hijriMonth + 1;
+    const nextYear = hijriMonth === 12 ? hijriYear + 1 : hijriYear;
+    const endStr = `${nextYear}/${nextMonth}/1`;
+    const endMoment = moment(endStr, "iYYYY/iM/iD")
+      .subtract(1, "day")
+      .endOf("day");
+    endDate = endMoment.toDate();
+
+    hijriMonthName = startMoment.format("iMMMM");
+    if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+      throw new Error("Invalid Hijri date");
+    }
+  } catch {
+    const now = new Date();
+    startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    endDate = new Date(
+      now.getFullYear(),
+      now.getMonth() + 1,
+      0,
+      23,
+      59,
+      59,
+      999,
+    );
+    hijriMonthName = moment().format("iMMMM");
+    hijriYearStr = moment().format("iYYYY");
+  }
+
+  startDate = clampFuelStartDate(startDate);
+
+  const expenseTotal = await prisma.transaction.aggregate({
+    where: {
+      type: TransactionType.FUEL_PURCHASE,
+      ledger: TransactionLedger.FUEL,
+      date: { gte: startDate, lte: endDate },
+      deletedAt: null,
+    },
+    _sum: { amount: true },
+  });
+
+  return {
+    hijriMonth: hijriMonthName,
+    hijriYear: hijriYearStr,
+    totalExpense: expenseTotal._sum.amount ?? 0,
   };
 }
 

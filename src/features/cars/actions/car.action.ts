@@ -45,6 +45,19 @@ function getCarUniqueErrorMessage(error: unknown) {
   return null;
 }
 
+export async function getCarOptions() {
+  return prisma.car.findMany({
+    where: { deletedAt: null },
+    orderBy: { name: 'asc' },
+    select: {
+      id: true,
+      name: true,
+      licensePlate: true,
+      status: true,
+    },
+  });
+}
+
 export async function getCars() {
   const cars = await prisma.car.findMany({
     where: { deletedAt: null },

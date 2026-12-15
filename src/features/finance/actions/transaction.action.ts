@@ -319,6 +319,92 @@ async function getHijriMonthRange(hijriYear: number, hijriMonth: number) {
   }
 }
 
+export async function getFinancePreviousMonthBalance(
+  hijriYear: number,
+  hijriMonth: number,
+) {
+  const { startDate } = await getHijriMonthRange(hijriYear, hijriMonth);
+
+  const [incomeBefore, expenseBefore] = await Promise.all([
+    prisma.transaction.aggregate({
+      where: {
+        date: { lt: startDate },
+        type: TransactionType.INCOME,
+        ledger: TransactionLedger.FINANCE,
+        deletedAt: null,
+      },
+      _sum: { amount: true },
+    }),
+    prisma.transaction.aggregate({
+      where: {
+        date: { lt: startDate },
+        type: TransactionType.EXPENSE,
+        ledger: TransactionLedger.FINANCE,
+        deletedAt: null,
+      },
+      _sum: { amount: true },
+    }),
+  ]);
+
+  return (incomeBefore._sum.amount ?? 0) - (expenseBefore._sum.amount ?? 0);
+}
+
+export async function getHijriCashflowSeries(
+  months: { year: number; month: number; label: string }[],
+) {
+  if (months.length === 0) return [];
+
+  const ranges = await Promise.all(
+    months.map(async (item) => ({
+      ...item,
+      ...(await getHijriMonthRange(item.year, item.month)),
+    })),
+  );
+
+  const minDate = ranges.reduce(
+    (min, r) => (r.startDate < min ? r.startDate : min),
+    ranges[0].startDate,
+  );
+  const maxDate = ranges.reduce(
+    (max, r) => (r.endDate > max ? r.endDate : max),
+    ranges[0].endDate,
+  );
+
+  // Single DB query covering all requested Hijri months instead of 2 queries per month
+  const rows = await prisma.transaction.findMany({
+    where: {
+      ledger: TransactionLedger.FINANCE,
+      type: { in: [TransactionType.INCOME, TransactionType.EXPENSE] },
+      date: { gte: minDate, lte: maxDate },
+      deletedAt: null,
+    },
+    select: {
+      type: true,
+      amount: true,
+      date: true,
+    },
+  });
+
+  return ranges.map((range) => {
+    let income = 0;
+    let expense = 0;
+    for (const row of rows) {
+      if (row.date >= range.startDate && row.date <= range.endDate) {
+        if (row.type === TransactionType.INCOME) {
+          income += row.amount;
+        } else if (row.type === TransactionType.EXPENSE) {
+          expense += row.amount;
+        }
+      }
+    }
+    return {
+      month: range.label,
+      income,
+      expense,
+    };
+  });
+}
+
 export async function getHijriMonthlyStats(
   hijriYear: number,
   hijriMonth: number,

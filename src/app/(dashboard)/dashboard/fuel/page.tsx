@@ -20,7 +20,7 @@ import {
   getFuelMonthlyReport,
 } from '@/features/fuel/actions';
 import { FuelTransactionActions } from '@/features/fuel/components/fuel-transaction-actions';
-import { getCars } from '@/features/cars/actions';
+import { getCarOptions } from '@/features/cars/actions';
 import { auth } from '@/lib/auth';
 import { can, type UserRole } from '@/lib/permissions';
 
@@ -153,14 +153,13 @@ async function FuelStats() {
 }
 
 async function FuelTransactionsList() {
-  const [transactions, cars] = await Promise.all([
-    getFuelTransactions({ allTime: true, limit: 20 }),
-    getCars(),
-  ]);
-  const [incomeTransactions, purchaseTransactions] = await Promise.all([
-    getFuelTransactions({ allTime: true, type: 'INCOME', limit: 50 }),
-    getFuelTransactions({ allTime: true, type: 'FUEL_PURCHASE', limit: 50 }),
-  ]);
+  const [transactions, incomeTransactions, purchaseTransactions, cars] =
+    await Promise.all([
+      getFuelTransactions({ allTime: true, limit: 20 }),
+      getFuelTransactions({ allTime: true, type: 'INCOME', limit: 50 }),
+      getFuelTransactions({ allTime: true, type: 'FUEL_PURCHASE', limit: 50 }),
+      getCarOptions(),
+    ]);
 
   return (
     <Card>
@@ -207,7 +206,7 @@ function FuelTransactionList({
   emptyLabel,
 }: {
   transactions: FuelTransaction[];
-  cars: Awaited<ReturnType<typeof getCars>>;
+  cars: Awaited<ReturnType<typeof getCarOptions>>;
   emptyLabel: string;
 }) {
   if (transactions.length === 0) {

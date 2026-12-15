@@ -23,9 +23,9 @@ import {
   getTransactions,
   getBalance,
   getHijriMonthlyStats,
-  getTransactionsByHijriMonth,
+  getFinancePreviousMonthBalance,
 } from '@/features/finance/actions';
-import { getCars } from '@/features/cars/actions';
+import { getCarOptions } from '@/features/cars/actions';
 import { getCurrentHijriDate } from '@/features/fuel/actions';
 import { TransactionType } from '@/generated/prisma/enums';
 import { TransactionActions } from '@/features/finance/components/transaction-actions';
@@ -49,7 +49,7 @@ export default async function FinancePage() {
     transactions,
     balance,
     monthlyStats,
-    hijriMonthlyReport,
+    previousMonthBalance,
     incomeTransactions,
     expenseTransactions,
     cars,
@@ -60,11 +60,11 @@ export default async function FinancePage() {
       ? getHijriMonthlyStats(hijri.hijriYear, hijri.hijriMonth)
       : Promise.resolve({ totalIncome: 0, totalExpense: 0, net: 0 }),
     showSummary
-      ? getTransactionsByHijriMonth(hijri.hijriYear, hijri.hijriMonth)
-      : Promise.resolve({ stats: { previousMonthBalance: 0 } }),
+      ? getFinancePreviousMonthBalance(hijri.hijriYear, hijri.hijriMonth)
+      : Promise.resolve(0),
     getTransactions({ type: TransactionType.INCOME, limit: 50 }),
     getTransactions({ type: TransactionType.EXPENSE, limit: 50 }),
-    getCars(),
+    getCarOptions(),
   ]);
 
   const carOptions: CarOption[] = cars.map((car) => ({
@@ -123,7 +123,7 @@ export default async function FinancePage() {
                 {formatRupiah(balance)}
               </div>
               <p className="mt-1 text-xs tabular-nums text-muted-foreground">
-                Saldo bulan lalu: {formatRupiah(hijriMonthlyReport.stats.previousMonthBalance)}
+                Saldo bulan lalu: {formatRupiah(previousMonthBalance)}
               </p>
             </CardContent>
           </Card>

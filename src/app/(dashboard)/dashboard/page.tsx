@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import {
   Car,
@@ -20,6 +21,7 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Empty,
   EmptyDescription,
@@ -34,19 +36,21 @@ import {
 } from '@/components/dashboard-cashflow-chart';
 import { formatDate, formatRupiah } from '@/lib/utils';
 import { auth } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
 import { can, type UserRole } from '@/lib/permissions';
 import {
   getBalance,
   getTransactions,
-  getHijriMonthlyStats,
+  getHijriCashflowSeries,
 } from '@/features/finance/actions';
-import { getCars, getCurrentUserDrivingStatus } from '@/features/cars/actions';
-import { getPengajuans } from '@/features/pengajuan/actions';
-import { getPendingPerizinans } from '@/features/perizinan/actions';
+import {
+  getCarOptions,
+  getCurrentUserDrivingStatus,
+} from '@/features/cars/actions';
 import { getUpcomingTaxes } from '@/features/tax/actions';
 import {
   getCurrentHijriDate,
-  getFuelMonthlyReport,
+  getFuelMonthlyExpenseSummary,
 } from '@/features/fuel/actions';
 
 const HIJRI_SHORT_MONTHS = [
@@ -82,6 +86,55 @@ function getLastSixHijriMonths(currentYear: number, currentMonth: number) {
   return result;
 }
 
+function CashflowChartSkeleton() {
+  return (
+    <Card className="min-w-0 overflow-hidden lg:col-span-2">
+      <CardHeader className="space-y-2">
+        <Skeleton className="h-5 w-44" />
+        <Skeleton className="h-4 w-64" />
+      </CardHeader>
+      <CardContent>
+        <Skeleton className="h-[220px] w-full rounded-lg sm:h-[260px]" />
+      </CardContent>
+    </Card>
+  );
+}
+
+async function CashflowChartCard({
+  months,
+}: {
+  months: { year: number; month: number; label: string }[];
+}) {
+  const cashflowData: CashflowPoint[] = await getHijriCashflowSeries(months);
+
+  return (
+    <Card className="min-w-0 overflow-hidden lg:col-span-2">
+      <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
+        <div className="min-w-0">
+          <CardTitle className="text-base">Tren Cashflow Keuangan</CardTitle>
+          <CardDescription>
+            Perbandingan pemasukan &amp; pengeluaran 6 bulan Hijriah terakhir
+          </CardDescription>
+        </div>
+        <Button
+          variant="ghost"
+          size="sm"
+          asChild
+          className="-mr-2 h-8 shrink-0 text-xs"
+        >
+          <Link href="/dashboard/finance/report">
+            Laporan
+            <ArrowRight className="size-3.5" />
+          </Link>
+        </Button>
+      </CardHeader>
+      <CardContent className="px-2 sm:px-6">
+        <DashboardCashflowChart data={cashflowData} />
+      </CardContent>
+    </Card>
+  );
+}
+
 export default async function DashboardPage() {
   const session = await auth();
   const role = (session?.user?.role as UserRole) ?? 'USER';
@@ -93,42 +146,27 @@ export default async function DashboardPage() {
   const [
     balance,
     cars,
-    pengajuans,
-    pendingPerizinans,
+    totalPengajuans,
+    pendingPengajuans,
+    pendingPerizinanCount,
     recentTransactions,
     upcomingTaxes,
-    fuelReport,
-    cashflowStats,
+    fuelSummary,
     drivingStatus,
   ] = await Promise.all([
     showFinanceSummary ? getBalance() : Promise.resolve(0),
-    getCars(),
-    getPengajuans(),
-    getPendingPerizinans(),
+    getCarOptions(),
+    prisma.pengajuan.count(),
+    prisma.pengajuan.count({ where: { status: 'PENDING' } }),
+    prisma.perizinan.count({ where: { status: 'PENDING' } }),
     getTransactions({ limit: 3 }),
     getUpcomingTaxes(30),
-    getFuelMonthlyReport(hijri.hijriYear, hijri.hijriMonth),
-    showFinanceSummary
-      ? Promise.all(
-          lastSixMonths.map((item) =>
-            getHijriMonthlyStats(item.year, item.month),
-          ),
-        )
-      : Promise.resolve([]),
+    getFuelMonthlyExpenseSummary(hijri.hijriYear, hijri.hijriMonth),
     getCurrentUserDrivingStatus(),
   ]);
 
-  const cashflowData: CashflowPoint[] = lastSixMonths.map((item, idx) => ({
-    month: item.label,
-    income: cashflowStats[idx]?.totalIncome ?? 0,
-    expense: cashflowStats[idx]?.totalExpense ?? 0,
-  }));
-
   const availableCars = cars.filter((car) => car.status === 'AVAILABLE').length;
   const inUseCars = cars.filter((car) => car.status === 'IN_USE').length;
-  const pendingPengajuans = pengajuans.filter(
-    (p) => p.status === 'PENDING',
-  ).length;
 
   const stats = [
     ...(showFinanceSummary
@@ -151,15 +189,15 @@ export default async function DashboardPage() {
     },
     {
       title: 'Pengeluaran BBM',
-      value: formatRupiah(fuelReport.totalExpense),
-      subtitle: `${fuelReport.hijriMonth} ${fuelReport.hijriYear}H`,
+      value: formatRupiah(fuelSummary.totalExpense),
+      subtitle: `${fuelSummary.hijriMonth} ${fuelSummary.hijriYear}H`,
       icon: Fuel,
       href: '/dashboard/fuel',
     },
     {
       title: 'Pengajuan Menunggu',
       value: String(pendingPengajuans),
-      subtitle: `Total ${pengajuans.length} pengajuan`,
+      subtitle: `Total ${totalPengajuans} pengajuan`,
       icon: FileText,
       href: '/dashboard/pengajuan',
     },
@@ -168,7 +206,7 @@ export default async function DashboardPage() {
   const actionItems = [
     {
       title: 'Perizinan menunggu persetujuan',
-      count: pendingPerizinans.length,
+      count: pendingPerizinanCount,
       href: '/dashboard/perizinan',
       icon: Shield,
       tone: 'amber' as const,
@@ -256,31 +294,12 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      {/* Decision Row: Cashflow Chart + Perlu Tindakan */}
+      {/* Decision Row: Cashflow Chart (streamed) + Perlu Tindakan */}
       <div className="grid min-w-0 gap-4 lg:grid-cols-3">
         {showFinanceSummary && (
-          <Card className="min-w-0 overflow-hidden lg:col-span-2">
-            <CardHeader className="flex flex-row items-start justify-between gap-2 space-y-0">
-              <div className="min-w-0">
-                <CardTitle className="text-base">
-                  Tren Cashflow Keuangan
-                </CardTitle>
-                <CardDescription>
-                  Perbandingan pemasukan &amp; pengeluaran 6 bulan Hijriah
-                  terakhir
-                </CardDescription>
-              </div>
-              <Button variant="ghost" size="sm" asChild className="-mr-2 h-8 shrink-0 text-xs">
-                <Link href="/dashboard/finance/report">
-                  Laporan
-                  <ArrowRight className="size-3.5" />
-                </Link>
-              </Button>
-            </CardHeader>
-            <CardContent className="px-2 sm:px-6">
-              <DashboardCashflowChart data={cashflowData} />
-            </CardContent>
-          </Card>
+          <Suspense fallback={<CashflowChartSkeleton />}>
+            <CashflowChartCard months={lastSixMonths} />
+          </Suspense>
         )}
 
         <Card className={showFinanceSummary ? 'min-w-0' : 'min-w-0 lg:col-span-3'}>
