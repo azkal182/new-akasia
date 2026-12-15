@@ -1,6 +1,23 @@
 import Link from 'next/link';
-import { Car, Wallet, Fuel, FileText, ArrowRight, Receipt } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Car,
+  Wallet,
+  Fuel,
+  FileText,
+  ArrowRight,
+  Receipt,
+  Shield,
+  Plus,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,43 +28,118 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty';
 import { DashboardDriverStatus } from '@/components/dashboard-driver-status';
+import {
+  DashboardCashflowChart,
+  type CashflowPoint,
+} from '@/components/dashboard-cashflow-chart';
 import { formatDate, formatRupiah } from '@/lib/utils';
-import { getBalance, getTransactions } from '@/features/finance/actions';
+import { auth } from '@/lib/auth';
+import { can, type UserRole } from '@/lib/permissions';
+import {
+  getBalance,
+  getTransactions,
+  getHijriMonthlyStats,
+} from '@/features/finance/actions';
 import { getCars } from '@/features/cars/actions';
 import { getPengajuans } from '@/features/pengajuan/actions';
+import { getPendingPerizinans } from '@/features/perizinan/actions';
 import { getUpcomingTaxes } from '@/features/tax/actions';
-import { getCurrentHijriDate, getFuelMonthlyReport } from '@/features/fuel/actions';
+import {
+  getCurrentHijriDate,
+  getFuelMonthlyReport,
+} from '@/features/fuel/actions';
+
+const HIJRI_SHORT_MONTHS = [
+  'Muh',
+  'Saf',
+  'Rab I',
+  'Rab II',
+  'Jum I',
+  'Jum II',
+  'Raj',
+  'Sya',
+  'Ram',
+  'Syw',
+  'Dzq',
+  'Dzh',
+];
+
+function getLastSixHijriMonths(currentYear: number, currentMonth: number) {
+  const result: { year: number; month: number; label: string }[] = [];
+  for (let i = 5; i >= 0; i--) {
+    let m = currentMonth - i;
+    let y = currentYear;
+    while (m <= 0) {
+      m += 12;
+      y -= 1;
+    }
+    result.push({
+      year: y,
+      month: m,
+      label: HIJRI_SHORT_MONTHS[m - 1] ?? `B${m}`,
+    });
+  }
+  return result;
+}
 
 export default async function DashboardPage() {
+  const session = await auth();
+  const role = (session?.user?.role as UserRole) ?? 'USER';
+  const showFinanceSummary = can.viewFinanceSummary(role);
+
   const hijri = await getCurrentHijriDate();
+  const lastSixMonths = getLastSixHijriMonths(hijri.hijriYear, hijri.hijriMonth);
+
   const [
     balance,
     cars,
     pengajuans,
+    pendingPerizinans,
     recentTransactions,
     upcomingTaxes,
     fuelReport,
+    cashflowStats,
   ] = await Promise.all([
-    getBalance(),
+    showFinanceSummary ? getBalance() : Promise.resolve(0),
     getCars(),
     getPengajuans(),
+    getPendingPerizinans(),
     getTransactions({ limit: 3 }),
     getUpcomingTaxes(30),
     getFuelMonthlyReport(hijri.hijriYear, hijri.hijriMonth),
+    showFinanceSummary
+      ? Promise.all(
+          lastSixMonths.map((item) =>
+            getHijriMonthlyStats(item.year, item.month),
+          ),
+        )
+      : Promise.resolve([]),
   ]);
+
+  const cashflowData: CashflowPoint[] = lastSixMonths.map((item, idx) => ({
+    month: item.label,
+    income: cashflowStats[idx]?.totalIncome ?? 0,
+    expense: cashflowStats[idx]?.totalExpense ?? 0,
+  }));
 
   const availableCars = cars.filter((car) => car.status === 'AVAILABLE').length;
   const inUseCars = cars.filter((car) => car.status === 'IN_USE').length;
-  const pendingPengajuans = pengajuans.filter((p) => p.status === 'PENDING').length;
+  const pendingPengajuans = pengajuans.filter(
+    (p) => p.status === 'PENDING',
+  ).length;
 
   const stats = [
-    {
-      title: 'Total Saldo',
-      value: formatRupiah(balance),
-      subtitle: 'Saldo bersih operasional',
-      icon: Wallet,
-      href: '/dashboard/finance',
-    },
+    ...(showFinanceSummary
+      ? [
+          {
+            title: 'Total Saldo',
+            value: formatRupiah(balance),
+            subtitle: 'Saldo bersih operasional',
+            icon: Wallet,
+            href: '/dashboard/finance',
+          },
+        ]
+      : []),
     {
       title: 'Jumlah Armada',
       value: String(cars.length),
@@ -63,7 +155,7 @@ export default async function DashboardPage() {
       href: '/dashboard/fuel',
     },
     {
-      title: 'Pengajuan Pending',
+      title: 'Pengajuan Menunggu',
       value: String(pendingPengajuans),
       subtitle: `Total ${pengajuans.length} pengajuan`,
       icon: FileText,
@@ -71,19 +163,73 @@ export default async function DashboardPage() {
     },
   ];
 
+  const actionItems = [
+    {
+      title: 'Perizinan menunggu persetujuan',
+      count: pendingPerizinans.length,
+      href: '/dashboard/perizinan',
+      icon: Shield,
+      tone: 'amber' as const,
+    },
+    {
+      title: 'Pengajuan menunggu persetujuan',
+      count: pendingPengajuans,
+      href: '/dashboard/pengajuan',
+      icon: FileText,
+      tone: 'amber' as const,
+    },
+    {
+      title: 'Pajak jatuh tempo (≤ 30 hari)',
+      count: upcomingTaxes.length,
+      href: '/dashboard/tax',
+      icon: Receipt,
+      tone: 'destructive' as const,
+    },
+  ].filter((item) => item.count > 0);
+
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">Ringkasan operasional armada dan keuangan</p>
+      {/* Page Header + Quick Actions */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">
+            Dashboard
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Ringkasan operasional armada dan keuangan
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" asChild>
+            <Link href="/dashboard/finance/expense">
+              <Plus className="size-4" />
+              Pengeluaran
+            </Link>
+          </Button>
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/dashboard/fuel/purchase">
+              <Fuel className="size-4" />
+              Isi BBM
+            </Link>
+          </Button>
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/dashboard/perizinan/new">
+              <Shield className="size-4" />
+              Perizinan
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {/* Driver Status Card */}
       <DashboardDriverStatus />
 
       {/* Stats Grid */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div
+        className={`grid gap-4 sm:grid-cols-2 ${
+          stats.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
+        }`}
+      >
         {stats.map((stat) => (
           <Link key={stat.title} href={stat.href} className="group block">
             <Card className="h-full transition-colors group-hover:border-primary/40">
@@ -96,12 +242,114 @@ export default async function DashboardPage() {
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="truncate text-2xl font-bold text-foreground">{stat.value}</div>
-                <p className="mt-1 text-xs text-muted-foreground">{stat.subtitle}</p>
+                <div className="truncate text-2xl font-bold tabular-nums text-foreground">
+                  {stat.value}
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {stat.subtitle}
+                </p>
               </CardContent>
             </Card>
           </Link>
         ))}
+      </div>
+
+      {/* Decision Row: Cashflow Chart + Perlu Tindakan */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        {showFinanceSummary && (
+          <Card className="lg:col-span-2">
+            <CardHeader className="flex flex-row items-start justify-between space-y-0">
+              <div>
+                <CardTitle className="text-base">
+                  Tren Cashflow Keuangan
+                </CardTitle>
+                <CardDescription>
+                  Perbandingan pemasukan &amp; pengeluaran 6 bulan Hijriah
+                  terakhir
+                </CardDescription>
+              </div>
+              <Button variant="ghost" size="sm" asChild className="-mr-2 h-8 text-xs">
+                <Link href="/dashboard/finance/report">
+                  Laporan
+                  <ArrowRight className="size-3.5" />
+                </Link>
+              </Button>
+            </CardHeader>
+            <CardContent>
+              <DashboardCashflowChart data={cashflowData} />
+            </CardContent>
+          </Card>
+        )}
+
+        <Card className={showFinanceSummary ? '' : 'lg:col-span-3'}>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2 text-base">
+                <AlertCircle className="size-4 text-primary" />
+                Perlu Tindakan
+              </CardTitle>
+              {actionItems.length > 0 && (
+                <Badge variant="secondary" className="tabular-nums">
+                  {actionItems.reduce((sum, item) => sum + item.count, 0)}
+                </Badge>
+              )}
+            </div>
+            <CardDescription>
+              Daftar tugas yang membutuhkan persetujuan atau tindak lanjut
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {actionItems.length === 0 ? (
+              <Empty className="border-0 py-8">
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <CheckCircle2 />
+                  </EmptyMedia>
+                  <EmptyTitle className="text-sm">Semua beres!</EmptyTitle>
+                  <EmptyDescription>
+                    Tidak ada perizinan, pengajuan, atau pajak mendesak saat
+                    ini.
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            ) : (
+              <div className="space-y-2.5">
+                {actionItems.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="flex items-center justify-between gap-3 rounded-lg border bg-muted/40 p-3 transition-colors hover:border-primary/40 hover:bg-muted"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div
+                        className={`flex size-9 shrink-0 items-center justify-center rounded-lg ${
+                          item.tone === 'destructive'
+                            ? 'bg-destructive/10 text-destructive'
+                            : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                        }`}
+                      >
+                        <item.icon className="size-4" />
+                      </div>
+                      <span className="truncate text-sm font-medium text-foreground">
+                        {item.title}
+                      </span>
+                    </div>
+                    <Badge
+                      variant="outline"
+                      className={`shrink-0 tabular-nums ${
+                        item.tone === 'destructive'
+                          ? 'border-destructive/40 text-destructive'
+                          : 'border-amber-500/40 text-amber-600 dark:text-amber-400'
+                      }`}
+                    >
+                      {item.count}
+                    </Badge>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
       </div>
 
       {/* Summary Cards */}
@@ -124,7 +372,9 @@ export default async function DashboardPage() {
                     <Wallet />
                   </EmptyMedia>
                   <EmptyTitle className="text-sm">Belum ada transaksi</EmptyTitle>
-                  <EmptyDescription>Transaksi keuangan terbaru akan tampil di sini.</EmptyDescription>
+                  <EmptyDescription>
+                    Transaksi keuangan terbaru akan tampil di sini.
+                  </EmptyDescription>
                 </EmptyHeader>
               </Empty>
             ) : (
@@ -136,15 +386,18 @@ export default async function DashboardPage() {
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-foreground">
-                        {trx.description || `Pengeluaran untuk ${trx.expense?.items[0]?.car?.name ?? 'armada'}`}
+                        {trx.description ||
+                          `Pengeluaran untuk ${trx.expense?.items[0]?.car?.name ?? 'armada'}`}
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-xs tabular-nums text-muted-foreground">
                         {formatDate(trx.date)}
                       </p>
                     </div>
                     <span
-                      className={`shrink-0 text-sm font-medium ${
-                        trx.type === 'INCOME' ? 'text-emerald-600 dark:text-emerald-400' : 'text-destructive'
+                      className={`shrink-0 text-sm font-medium tabular-nums ${
+                        trx.type === 'INCOME'
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-destructive'
                       }`}
                     >
                       {trx.type === 'INCOME' ? '+' : '-'}
@@ -161,7 +414,10 @@ export default async function DashboardPage() {
           <CardHeader className="flex flex-row items-center justify-between space-y-0">
             <div className="flex items-center gap-2">
               <CardTitle className="text-base">Status Armada</CardTitle>
-              <Badge variant="outline" className="border-emerald-500/40 text-emerald-600 dark:text-emerald-400">
+              <Badge
+                variant="outline"
+                className="border-emerald-500/40 tabular-nums text-emerald-600 dark:text-emerald-400"
+              >
                 {availableCars} Tersedia
               </Badge>
             </div>
@@ -180,7 +436,9 @@ export default async function DashboardPage() {
                     <Car />
                   </EmptyMedia>
                   <EmptyTitle className="text-sm">Belum ada armada</EmptyTitle>
-                  <EmptyDescription>Tambahkan kendaraan operasional terlebih dahulu.</EmptyDescription>
+                  <EmptyDescription>
+                    Tambahkan kendaraan operasional terlebih dahulu.
+                  </EmptyDescription>
                 </EmptyHeader>
               </Empty>
             ) : (
@@ -205,10 +463,17 @@ export default async function DashboardPage() {
                       className="flex items-center justify-between gap-3 rounded-lg bg-muted/60 p-3 transition-colors hover:bg-muted"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-foreground">{car.name}</p>
-                        <p className="text-xs text-muted-foreground">{car.licensePlate ?? '-'}</p>
+                        <p className="truncate text-sm font-medium text-foreground">
+                          {car.name}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {car.licensePlate ?? '-'}
+                        </p>
                       </div>
-                      <Badge variant="outline" className={`shrink-0 ${statusClass}`}>
+                      <Badge
+                        variant="outline"
+                        className={`shrink-0 ${statusClass}`}
+                      >
                         {statusLabel}
                       </Badge>
                     </Link>
@@ -224,7 +489,10 @@ export default async function DashboardPage() {
             <div className="flex items-center gap-2">
               <CardTitle className="text-base">Pajak Mendatang</CardTitle>
               {upcomingTaxes.length > 0 && (
-                <Badge variant="outline" className="border-destructive/40 text-destructive">
+                <Badge
+                  variant="outline"
+                  className="border-destructive/40 tabular-nums text-destructive"
+                >
                   {upcomingTaxes.length}
                 </Badge>
               )}
@@ -243,8 +511,12 @@ export default async function DashboardPage() {
                   <EmptyMedia variant="icon">
                     <Receipt />
                   </EmptyMedia>
-                  <EmptyTitle className="text-sm">Tidak ada pajak mendatang</EmptyTitle>
-                  <EmptyDescription>Semua pajak kendaraan aman dalam 30 hari ke depan.</EmptyDescription>
+                  <EmptyTitle className="text-sm">
+                    Tidak ada pajak mendatang
+                  </EmptyTitle>
+                  <EmptyDescription>
+                    Semua pajak kendaraan aman dalam 30 hari ke depan.
+                  </EmptyDescription>
                 </EmptyHeader>
               </Empty>
             ) : (
@@ -259,10 +531,12 @@ export default async function DashboardPage() {
                         {tax.car.name} ({tax.car.licensePlate ?? '-'})
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {tax.type === 'FIVE_YEAR' ? 'STNK 5 Tahunan' : 'Pajak Tahunan'}
+                        {tax.type === 'FIVE_YEAR'
+                          ? 'STNK 5 Tahunan'
+                          : 'Pajak Tahunan'}
                       </p>
                     </div>
-                    <span className="shrink-0 text-xs font-medium text-amber-600 dark:text-amber-400">
+                    <span className="shrink-0 text-xs font-medium tabular-nums text-amber-600 dark:text-amber-400">
                       {formatDate(tax.dueDate)}
                     </span>
                   </div>
