@@ -46,6 +46,7 @@ interface HeaderProps {
 const SEGMENT_LABELS: Record<string, string> = {
   dashboard: 'Dashboard',
   finance: 'Keuangan',
+  kas: 'Kas',
   spending: 'Belanja',
   cars: 'Armada',
   fuel: 'BBM',

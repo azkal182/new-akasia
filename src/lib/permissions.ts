@@ -12,6 +12,9 @@ export const can = {
   /** Melihat stats ringkasan BBM */
   viewFuelSummary: (role: UserRole) => role === 'ADMIN',
 
+  /** Melihat stats ringkasan saldo kas */
+  viewKasSummary: (role: UserRole) => role === 'ADMIN',
+
   /** Melihat tombol & halaman laporan */
   viewReports: (role: UserRole) => role === 'ADMIN',
 
@@ -20,6 +23,9 @@ export const can = {
 
   /** Input pemasukan atau pengeluaran keuangan */
   inputFinance: (role: UserRole) => role === 'ADMIN' || role === 'USER',
+
+  /** Input pemasukan atau pengeluaran kas */
+  inputKas: (role: UserRole) => role === 'ADMIN' || role === 'USER',
 
   /** Input pemasukan BBM atau isi BBM */
   inputFuel: (role: UserRole) => role === 'ADMIN' || role === 'USER',

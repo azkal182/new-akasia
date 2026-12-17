@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   Car,
   Wallet,
+  Banknote,
   ClipboardList,
   Fuel,
   FileText,
@@ -94,6 +95,11 @@ const financeItems: NavItem[] = [
     title: 'Keuangan',
     href: '/dashboard/finance',
     icon: Wallet,
+  },
+  {
+    title: 'Kas',
+    href: '/dashboard/kas',
+    icon: Banknote,
   },
   {
     title: 'Belanja',

@@ -131,6 +131,9 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=6144
         run: pnpm build
 
+      - name: Run database migrations
+        run: pnpm exec prisma migrate deploy
+
       - name: Package standalone artifacts
         run: |
           rm -rf .next/standalone/.next/static .next/standalone/public .next/standalone/.env
